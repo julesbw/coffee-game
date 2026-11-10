@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6e6cf">
+    <title>Café Imperio — v0.8.2 · Desktop Edition</title>
+    <link rel="stylesheet" href="/src/styles/main.css">
+  </head>
+  <body class="slotting">
+    <div class="app">
+      <header class="top">
+        <div class="brand"><div class="brand-logo">☕</div><div><h1>Café Imperio</h1><p>Cozy Management · Un pequeño negocio, grandes decisiones</p></div></div>
+        <div class="metrics"><div class="metric"><small>💰 Dinero disponible</small><b id="cash">$320</b></div><div class="metric"><small>📈 Flujo neto / min</small><b id="flow">—</b></div><div class="metric"><small>🌿 Reputación</small><b id="rating">76 / 100</b></div><div class="metric"><small>☕ Pedidos completados</small><b id="total-served">0</b></div></div>
+      </header>
+      <nav class="desktop-toolbar" id="desktop-toolbar" aria-label="Atajos de gestión para escritorio">
+        <span class="desk-info" id="desktop-overview">☕ Tu cafetería · <b>Preparando el turno…</b></span>
+        <button type="button" data-jump="shop-scene">🏡 Local</button>
+        <button type="button" data-jump="order-panel">🧾 Pedidos</button>
+        <button type="button" data-jump="upgrade-panel">⚙️ Mejoras</button>
+        <button type="button" data-jump="staff-panel">👩‍🍳 Equipo</button>
+        <button type="button" data-jump="finance-panel">📊 Finanzas</button>
+        <button type="button" class="desk-serve" id="desktop-serve">☕ Atender <span class="desk-key">N</span></button>
+      </nav>
+      <div class="layout">
+        <aside class="panel side">
+          <p class="overline">Tus cafeterías</p><div class="branch-list" id="branches"></div>
+          <div class="divider"></div><p class="overline">Siguiente apertura</p><div id="goal" class="next-goal"></div><div class="bar" style="margin-top:10px"><span id="goal-fill"></span></div><p class="mini-note" id="goal-note"></p>
+          <div class="divider"></div><p class="overline">Administración</p><p class="mini-note">Los empleados preparan pedidos solos, pero su capacidad, el precio y los costos determinan si ganas dinero.</p><p class="mini-note">Tu progreso se guarda automáticamente en el slot elegido. Exporta un JSON para llevarlo a otro dispositivo.</p>
+          <div class="divider"></div><p class="overline">💾 Tu partida</p>
+          <div class="save-tools">
+            <b id="active-slot-label" class="pixel">Slot sin seleccionar</b>
+            <button class="btn subtle" type="button" id="export-current">⬇ Descargar partida (.json)</button>
+            <button class="btn subtle" type="button" id="open-slots">🗂️ Cambiar de slot</button>
+            <small class="save-status" id="save-status">Guardado automático cada 5 segundos.</small>
+          </div>
+        </aside>
+        <main class="center">
+          <section class="hero"><div class="hero-content"><div class="overline" id="branch-tag">SUCURSAL 01 · BARRIO</div><h2 id="branch-title">Esquina Aurora</h2><p id="branch-desc">Un café cálido en una esquina tranquila. El secreto es hacer que los vecinos quieran volver.</p><div class="hero-buttons"><button id="manual-btn" class="btn">☕ Atender pedido (minijuego)</button><button id="promo-btn" class="btn outline">📣 Promoción local</button></div><p class="hint" id="hero-hint" style="color:#ecd4b8;margin:10px 0 0">Los primeros 3 pedidos son el tutorial. Espresso y Latte usan solo aguja; desde Cappuccino, vierte capas y termina con la aguja.</p></div><div class="hero-decor">🫖</div></section>
+          <section class="panel station barista-station" id="station" hidden aria-label="Taller interactivo de barista">
+            <div class="station-core">
+              <div class="meta"><div><p class="overline" style="margin-bottom:3px">☕ THE BARISTA UPDATE · V0.8.2</p><h3>Prepara el pedido</h3><p class="sub">Espresso y Latte: solo aguja. Para recetas avanzadas: vierte las capas y termina con la aguja.</p></div><div class="clock" id="clock">25s</div><button type="button" class="focus-toggle" id="focus-toggle" aria-pressed="false" title="Ampliar o minimizar el taller (F)">⛶ Ampliar taller <span class="desk-key">F</span></button></div>
+              <div class="ticket" id="ticket">☕ Espresso · Pedido #1</div>
+              <div class="brew-mastery-row"><span id="mastery-badge">📖 Receta nueva</span><span id="combo-badge">🔥 Combo 0</span><span id="tier-payout">💰 Propina por habilidad</span><button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false" title="Activar sonidos del taller">🔇 Sonido</button></div>
+              <div class="step-row" id="steps"></div>
+              <div class="brew-deck"><div class="brew-cup-pane" id="brew-cup-pane"><div class="cup-title">TU TAZA</div><canvas id="brew-canvas" width="160" height="220" aria-label="Taza pixel art con capas de café y línea de llenado"></canvas><div class="cup-stat" id="cup-status">0 / 100 ml</div><div class="stability-track"><div id="stability-fill"></div></div><div class="cup-stability">Estabilidad <b id="stability-number">100%</b></div></div>
+                <div class="brew-controls"><div class="part" id="pour-part" hidden><b id="pour-instruction">1. Elige la botella</b><p class="sub" id="pour-caption">Prepara tu vertido con cuidado.</p><div class="bottle-list" id="bottle-list"></div><p class="recipe-memory" id="recipe-hint">Receta: espresso</p><div class="pour-actions"><button type="button" id="pour-hold" class="btn pour-hold" aria-label="Mantener presionado para verter" disabled>🫗 Mantener para servir <small>o mantén ESPACIO</small></button><button type="button" id="quick-prep" class="btn outline" hidden>⚡ Preparación rápida</button></div><p class="pour-tip" id="pour-tip">💡 Suelta en la línea dorada. Puedes hacer pausas antes del 60% para recuperar estabilidad.</p></div>
+                  <div class="part" id="gauge-part" hidden><b id="gauge-instruction">Acabado final</b><p class="gauge-help">🎯 La zona ideal cambia entre pedidos. Detén la aguja en amarillo para un acabado perfecto.</p><div class="gauge"><div class="good" id="good-zone"></div><div class="sweet" id="sweet-zone"></div><div class="needle" id="needle"></div></div><div class="gauge-labels"><span>Pronto</span><span>🟨 Perfecto · 🟩 Bueno</span><span>Tarde</span></div></div>
+                  <div class="station-buttons"><button type="button" id="stop" class="btn dark" hidden>✨ Acabado final · ESPACIO</button><button type="button" id="cancel" class="btn outline">↩ Devolver a la fila</button></div><div class="feedback" id="feedback" role="status" aria-live="polite">Sigue la receta para empezar.</div></div></div>
+            </div>
+            <aside class="station-desk-aside" aria-label="Estado del turno y controles del taller">
+              <div class="desk-card current"><h4>🧾 Tu pedido</h4><b id="desk-current">☕ Preparando…</b><small id="desk-custom">Pedido actual</small><div class="desk-count" id="desk-time">25s</div><small>Tiempo para terminar</small></div>
+              <div class="desk-card"><h4>👥 Próximos clientes</h4><div class="desk-count" id="desk-waiting">0 en fila</div><div id="desk-orders" class="desk-queue" aria-live="off"></div></div>
+              <div class="desk-card"><h4>⌨️ Atajos</h4><div class="desk-shortcuts"><span>Elegir botella</span><kbd>1–6</kbd><span>Verter (mantener)</span><kbd>Espacio</kbd><span>Acabado final</span><kbd>Espacio</kbd><span>Atajo de maestría</span><kbd>Q</kbd><span>Minimizar taller</span><kbd>F / Esc</kbd></div><button type="button" id="desk-minimize" class="btn outline" style="margin-top:12px;width:100%">↙ Volver al panel</button><p class="desk-mini">Puedes volver al panel sin perder el pedido en preparación. La cafetería sigue funcionando.</p></div>
+            </aside>
+          </section>
+          <section class="panel" id="shop-scene"><div class="section-head"><div><h3>Un rincón con vida ✨</h3><p>Los clientes que ves aquí son pedidos de verdad.</p></div><span class="live" id="open-state">● ABIERTO</span></div><div class="scene-viewport"><canvas id="scene" width="480" height="240" aria-label="Cafetería pixel art con clientes, baristas, plantas, muebles y mostrador"></canvas></div><div class="scene-footer"><div class="scene-chips"><span>🧍 En espera <strong id="queue-count">0</strong></span><span>👩‍🍳 Preparando <strong id="busy-count">0</strong></span><span>💔 Se fueron <strong id="lost-count">0</strong></span></div><span class="hint">Los tiempos de espera afectan la reputación.</span></div></section>
+          <section class="panel panel-pad" id="order-panel"><h3>Pedidos en espera</h3><p class="sub">Los pedidos son atendibles; algunas personas además sugieren nuevas recetas. Atiéndelas a tiempo.</p><div class="queue" id="queue"></div></section>
+          <section class="panel panel-pad"><h3>Decisiones del gerente</h3><p class="sub">La demanda evoluciona: reputación + publicidad atraen clientes con el tiempo.</p><div class="decision-grid" style="margin-top:12px"><div class="decision"><b>🏷️ Precio de las bebidas</b><p>Precios altos dejan más margen, pero reducen la demanda y pueden molestar a algunos clientes.</p><div class="readout" id="price-label">100%</div><input id="price" type="range" min="80" max="160" step="5" value="100" aria-label="Precio de venta relativo"><div class="price-ticks"><span>Económico</span><span>Premium</span></div></div><div class="decision"><b>📊 Pulso de la sucursal</b><p id="manager-advice">Contrata a alguien para atender los pedidos cuando no estés preparando cafés.</p><div class="bottom-row"><span class="hint">Demanda estimada</span><strong id="demand">12/min</strong></div><div class="bottom-row"><span class="hint">Capacidad del equipo</span><strong id="capacity">0/min</strong></div><div class="bottom-row"><span class="hint">Reputación local</span><strong id="local-rating">76/100</strong></div><div class="wordmouth"><div class="bottom-row"><span class="hint">🌱 Boca a boca</span><strong id="buzz-label">+0% demanda</strong></div><div class="bar"><span id="buzz-bar"></span></div><small id="buzz-hint">Necesitas publicidad y buena reputación para crecer.</small></div></div></div></section>
+          <section class="panel panel-pad" id="upgrade-panel"><h3>Mejoras del local</h3><p class="sub">Compra con cuidado: las mejoras afectan velocidad, demanda y experiencia.</p><div class="upgrades" id="upgrades"></div></section>
+          <section class="panel panel-pad"><h3>Recetario</h3><p class="sub">Los clientes también sugieren bebidas que todavía no sabes preparar. Desbloquearlas mejora tu oferta y el ticket promedio.</p><div class="wish-banner" id="wish-banner" role="status">💬 Escucha lo que te piden tus clientes.</div><div class="recipes" id="recipes"></div></section>
+        </main>
+        <aside class="right">
+          <section class="panel panel-pad" id="staff-panel"><h3>👩‍🍳 Tu equipo</h3><p class="sub">Empleados con experiencia y nómina. Contrata, observa y entrena.</p><div class="roster" id="roster"></div><div class="staff-footer"><div style="display:flex;justify-content:space-between;gap:7px"><span>Nómina de esta sucursal</span><b id="payroll">$0/min</b></div><div style="display:flex;justify-content:space-between;gap:7px"><span>Renta de esta sucursal</span><b id="rent">$0/min</b></div></div><button class="btn hire" id="hire">+ Contratar barista · $125</button></section>
+          <section class="panel panel-pad" id="finance-panel"><h3>🧾 Resultados financieros</h3><p class="sub">Balance de los últimos 60 segundos, no solo facturación.</p><div class="ledger"><div class="ledger-row"><span>Ventas</span><span id="sales-minute" class="positive">+$0</span></div><div class="ledger-row"><span>Ingredientes</span><span id="ingredients-minute" class="negative">−$0</span></div><div class="ledger-row"><span>Salarios y renta</span><span id="overhead-minute" class="negative">−$0</span></div><div class="ledger-row"><b>Resultado neto</b><strong id="net-minute">$0</strong></div></div><div class="advice" id="finance-advice">Consejo: una cafetería vacía con muchos baristas también cuesta dinero.</div></section>
+          <section class="eventbox"><h3 id="event-title">🌦️ El barrio cambia</h3><p id="event-desc">A veces habrá más clientes, a veces menos. Adapta precios y personal.</p><p style="font-weight:800;margin-top:10px" id="event-time">Próximo evento en 40s</p></section>
+          <section class="panel panel-pad"><h3>🎯 Objetivos</h3><p class="sub">Pequeñas victorias de un negocio bien llevado.</p><div id="milestones"></div></section>
+          <section class="panel panel-pad"><h3>🪙 Fondo de emergencia</h3><p class="sub">Si un mal manejo te deja sin liquidez, puedes solicitar un apoyo limitado.</p><button id="rescue" class="btn outline" style="width:100%;margin-top:10px">Solicitar $250</button><p class="hint" id="rescue-hint">Disponible solo con menos de $100 en caja.</p></section>
+        </aside>
+      </div>
+      <p class="footer">Café Imperio · v0.8.2 · Barista Balance · Tres slots y respaldos JSON</p>
+    </div>
+    <div class="focus-backdrop" id="focus-backdrop" hidden aria-hidden="true"></div><div id="toast" class="flash" role="status" aria-live="polite"></div>
+
+    <div class="game-modal" id="dismiss-modal" role="dialog" aria-modal="true" aria-labelledby="dismiss-heading" aria-describedby="dismiss-description" hidden>
+      <div class="game-modal-card"><p class="overline">👩‍🍳 Administración de personal</p><h3 id="dismiss-heading">¿Despedir a este barista?</h3><p id="dismiss-description">Esta decisión reduce tus gastos de personal, pero también tu capacidad para atender clientes.</p><div class="game-modal-detail" id="dismiss-details"></div><div class="game-modal-actions"><button type="button" class="btn outline" id="dismiss-cancel">Conservar empleado</button><button type="button" class="btn danger" id="dismiss-confirm">Confirmar despido</button></div></div>
+    </div>
+
+    <div id="slot-screen" class="slot-screen" role="dialog" aria-modal="true" aria-labelledby="slots-title">
+      <div class="slot-window"><div class="slot-mast"><div class="slot-cup">☕</div><div><p class="overline">CAFÉ IMPERIO · SISTEMA DE PARTIDAS</p><h2 id="slots-title">¿Qué café abrimos hoy?</h2><p>Elige una partida, importa tu respaldo o comienza desde cero.</p></div></div><div class="slot-list" id="slot-list"></div><div class="slot-note">💾 Cada slot se guarda automáticamente <b>en este navegador</b>. Para cambiar de equipo, conservar una copia o jugar desde otro archivo HTML, usa <b>Descargar JSON</b> y luego <b>Importar JSON</b>. Un archivo JSON no se sincroniza por sí solo.</div><div class="slot-bottom"><span class="mini-note" id="slot-feedback" role="status">Tus partidas de v0.7 se copian a estos slots cuando estén disponibles en el mismo navegador.</span><button type="button" id="resume-game" class="btn dark" hidden>↩ Volver a mi cafetería</button></div><input type="file" id="slot-file" accept=".json,application/json" hidden></div>
+    </div>
+    <div id="slot-confirm" class="slot-confirm" role="dialog" aria-modal="true" aria-labelledby="slot-confirm-title" hidden><div class="slot-confirm-box"><p class="overline">ATENCIÓN · GUARDADOS</p><h3 id="slot-confirm-title">¿Reemplazar el guardado?</h3><p id="slot-confirm-text">Se reemplazará la partida de este slot.</p><div class="slot-confirm-actions"><button type="button" id="slot-confirm-cancel" class="btn outline">Cancelar</button><button type="button" id="slot-confirm-accept" class="btn warning">Sí, continuar</button></div></div></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
