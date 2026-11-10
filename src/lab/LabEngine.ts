@@ -95,6 +95,7 @@ export class BaristaLabEngine {
     const active = this.active;
     if (!active) return;
     const completed = this.advance(active, now);
+    if (this.active === active) this.record(active, 'frame', now);
     if (completed) this.notify();
   }
 
@@ -225,6 +226,8 @@ export class BaristaLabEngine {
 
   private applyReplayAction(active: ActiveLabAttempt, action: LabAction): LabAttempt | null {
     switch (action.type) {
+      case 'frame':
+        return null;
       case 'select-bottle':
         active.minigame.selectBottle(action.value ?? '');
         return null;

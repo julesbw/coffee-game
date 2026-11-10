@@ -1,4 +1,5 @@
 import type { LabAttempt, LabStats } from './types';
+import { summarizeAttempts } from './Statistics';
 
 export interface LabExportPayload {
   format: 'cafe-imperio-barista-lab';
@@ -17,8 +18,8 @@ export function makeExportPayload(manual: readonly LabAttempt[], simulations: re
     exportedAt,
     manual: manual.map(cloneAttempt),
     simulations: simulations.map(cloneAttempt),
-    manualStats: summarize(manual),
-    simulationStats: summarize(simulations),
+    manualStats: summarizeAttempts(manual),
+    simulationStats: summarizeAttempts(simulations),
   };
 }
 
@@ -46,28 +47,6 @@ export function exportCsv(attempts: readonly LabAttempt[]): string {
     JSON.stringify(JSON.stringify(attempt.actions)),
   ].map(csvCell).join(','));
   return `${header}\n${rows.join('\n')}`;
-}
-
-function summarize(attempts: readonly LabAttempt[]): LabStats {
-  const gradeDistribution: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
-  let quality = 0; let accuracy = 0; let duration = 0; let payout = 0; let completed = 0; let timedOut = 0;
-  for (const attempt of attempts) {
-    quality += attempt.quality; accuracy += attempt.accuracy; duration += attempt.durationMs; payout += attempt.payout;
-    completed += attempt.status === 'completed' ? 1 : 0;
-    timedOut += attempt.status === 'timeout' ? 1 : 0;
-    gradeDistribution[attempt.grade] = (gradeDistribution[attempt.grade] ?? 0) + 1;
-  }
-  return {
-    total: attempts.length,
-    completed,
-    timedOut,
-    averageQuality: attempts.length ? quality / attempts.length : 0,
-    averageAccuracy: attempts.length ? accuracy / attempts.length : 0,
-    averageDurationMs: attempts.length ? duration / attempts.length : 0,
-    totalPayout: payout,
-    payoutPerSecond: duration ? payout / (duration / 1000) : 0,
-    gradeDistribution,
-  };
 }
 
 function cloneAttempt(attempt: LabAttempt): LabAttempt {

@@ -4,7 +4,7 @@ import type { BaristaTuning } from '../barista/types';
 
 export type LabMode = 'manual' | 'simulation' | 'replay';
 export type LabAttemptStatus = 'completed' | 'timeout' | 'cancelled';
-export type LabActionType = 'select-bottle' | 'begin-pour' | 'end-pour' | 'quick-prep' | 'stop-needle';
+export type LabActionType = 'frame' | 'select-bottle' | 'begin-pour' | 'end-pour' | 'quick-prep' | 'stop-needle';
 export type SimulationSkill = 'novice' | 'trained' | 'expert';
 
 export interface LabAction {

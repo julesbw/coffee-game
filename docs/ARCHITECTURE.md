@@ -9,6 +9,9 @@ The application has no backend, account system, external runtime assets, or UI f
 ## Runtime flow
 
 ```text
+entry.ts
+  ├─ /lab/barista + DEV → lab/main.ts
+  └─ production/other routes → main.ts
 main.ts
   ├─ Game + typed GameState
   ├─ SaveManager + localStorage adapter
@@ -24,6 +27,16 @@ main.ts
 `GameState` contains durable gameplay state. Temporary workshop state is owned by `BaristaMinigame`; focus mode, slot dialogs, toast messages, and Canvas visitor positions remain UI/runtime state and are never serialized.
 
 The simulation does not import DOM or Canvas modules. Systems modify the typed state and publish small events such as toasts, sound cues, session completion, and visitor effects. Rendering and UI subscribe to those events.
+
+## Barista Lab isolation
+
+`src/lab/` is a development-only testing environment. `src/entry.ts` checks both the pathname and `import.meta.env.DEV` before importing `lab/main.ts`; production builds tree-shake the lab branch and emit only the normal application bundle.
+
+Barista Lab creates a `BaristaLabEngine`, which owns an in-memory `BaristaMinigame` session and never constructs `Game`, `SaveManager`, or the production `GameState`. Simulated payout calls the existing `deliver` formula against a temporary fresh state, so production money, reputation, finance entries, mastery, slots, and localStorage remain untouched.
+
+The lab records a complete timeline per attempt: seed, initial drink/customization/tuning, monotonic start/end timestamps, frame timestamps, and ordered input actions. Replay creates a fresh seeded engine and applies the same timeline. Manual history is capped at ten attempts per recipe; the latest automated batch is stored separately and labeled as agent data rather than human performance.
+
+Tuning is injected into `BaristaMinigame` with identity defaults. Band width, drift, penalty, time limit, and optional layer count affect only lab sessions when overridden. The default path uses the original balance and preparation formulas.
 
 ## Module responsibilities
 
@@ -69,6 +82,9 @@ The six existing tiers remain unchanged: Espresso and Latte use the needle; Capp
 - `WorkshopUI.ts` renders the barista session and desktop focus mode.
 - `InputManager.ts` is the single keyboard, pointer, touch, blur, and focus-loss boundary.
 - `SlotSelectionUI.ts` owns the three-slot dialog, confirmation dialog, import, and export actions.
+- `src/lab/LabEngine.ts` owns isolated manual attempts, action timelines, deterministic replay, automated simulation, and separated result history.
+- `src/lab/LabUI.ts`, `template.ts`, and `styles.css` render the `/lab/barista` development workstation and bind the same keyboard, pointer, touch, and focus-loss interactions used by the production workshop.
+- `src/lab/Statistics.ts`, `Export.ts`, and `Economy.ts` summarize attempts, serialize JSON/CSV, and calculate payout through production formulas on temporary state.
 
 The Space key path calls `preventDefault()` for the initial keydown, repeated keydowns, and matching keyup while a manual session is active. A blur event terminates a pour so a held key cannot remain stuck after switching applications.
 

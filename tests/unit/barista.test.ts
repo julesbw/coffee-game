@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { brewGrade, finishScore } from '../../src/barista/GradingSystem';
 import { makePourPlan } from '../../src/barista/RecipeSystem';
 import { BaristaMinigame } from '../../src/barista/BaristaMinigame';
+import { DEFAULT_BARISTA_TUNING } from '../../src/barista/Tuning';
 import type { CustomerOrder, RandomSource } from '../../src/core/types';
 
 const random: RandomSource = { next: () => .5 };
@@ -49,5 +50,13 @@ describe('barista preparation engine', () => {
     expect(session.phase).toBe('finish');
     expect(session.gaugeCenter).toBe(50);
     expect(session.gaugeSpan).toBe(15);
+  });
+
+  it('preserves production behavior with identity tuning overrides', () => {
+    const production = new BaristaMinigame(random);
+    const explicitlyDefault = new BaristaMinigame(random);
+    const first = production.begin(order, 0, [1, 0, 0, 0, 0, 0], 1000);
+    const second = explicitlyDefault.begin(order, 0, [1, 0, 0, 0, 0, 0], 1000, DEFAULT_BARISTA_TUNING);
+    expect(second).toEqual(first);
   });
 });

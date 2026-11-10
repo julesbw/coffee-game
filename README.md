@@ -64,6 +64,18 @@ npm test            # pruebas unitarias Vitest
 npm run test:e2e    # regresión Playwright
 ```
 
+### 🧪 Barista Lab (solo desarrollo)
+
+Con el servidor de Vite activo, abre `http://localhost:5173/lab/barista`. Barista Lab reutiliza `BaristaMinigame` y permite probar cualquier bebida, incluso recetas bloqueadas, con personalizaciones, ajustes temporales de dificultad, intentos manuales, simulaciones headless y replay determinista.
+
+- Los intentos manuales conservan las últimas diez pruebas por receta con grado, calidad, precisión, duración y payout simulado.
+- Las simulaciones se muestran en un bloque separado y se identifican como datos de agentes automatizados; no representan dificultad humana.
+- Cada intento guarda semilla, configuración inicial, timestamps, frames relevantes y acciones ordenadas para reproducirlo.
+- Los resultados se pueden exportar como JSON o CSV.
+- El laboratorio no crea `Game`, `SaveManager` ni acceso a `localStorage`: no modifica slots, reputación, economía ni estadísticas de una partida.
+
+La entrada del laboratorio solo se importa cuando `import.meta.env.DEV` es verdadero. El build de producción genera únicamente la entrada normal de la cafetería y no incluye el bundle del laboratorio.
+
 La versión monolítica original sigue disponible en `cafe_imperio_barista_balance_v082.html` y en `legacy/cafe_imperio_barista_balance_v082.html`.
 
 💾 Partidas y compatibilidad
@@ -86,6 +98,7 @@ La aplicación usa TypeScript estricto, Vite, Canvas 2D y CSS sin framework de U
 - `src/rendering/`: escena Canvas, personajes, animación y taza pixel art.
 - `src/ui/`: interfaz DOM, taller, controles y selección de slots.
 - `src/persistence/`: validación, normalización, migración y serialización de partidas.
+- `src/lab/`: entorno de pruebas aislado para el motor barista, simulaciones, métricas, exportación y replay determinista; nunca se conecta a `Game` o `SaveManager`.
 - `tests/`: pruebas unitarias deterministas y pruebas de navegador.
 
 El criterio de aceptación de la migración es que una partida v0.8.2 pueda importarse, jugarse, guardarse, exportarse y volver a cargarse sin perder empleados, sucursales, reputación, recetas ni maestría.
