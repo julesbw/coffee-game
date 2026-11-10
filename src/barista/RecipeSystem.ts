@@ -31,6 +31,15 @@ export function makePourPlan(drink: number, custom: DrinkCustomization): PourSte
   return plan;
 }
 
+export function limitPourLayers(plan: PourStep[], layerCount: number | null): PourStep[] {
+  if (layerCount === null || layerCount >= plan.length || layerCount < 1) return plan;
+  const limited = plan.slice(0, layerCount).map(step => ({ ...step }));
+  const omittedAmount = plan.slice(layerCount).reduce((total, step) => total + step.amount, 0);
+  const last = limited[limited.length - 1];
+  if (last) last.amount += omittedAmount;
+  return limited;
+}
+
 export function currentPour(session: BrewSession | null): PourStep | null {
   return session?.phase === 'pour' ? session.plan[session.pourIndex] ?? null : null;
 }

@@ -1,24 +1,30 @@
-import type { CustomerOrder, RandomSource } from '../core/types';
+import type { CustomerOrder, RandomSource, TimeSource } from '../core/types';
 import { clamp, randomBetween, systemRandom } from '../core/GameState';
 import { brewConfig, MASTER_THRESHOLD } from '../data/balance';
 import { drinks } from '../data/recipes';
-import { hasPour, makePourPlan, currentPour } from './RecipeSystem';
+import { hasPour, limitPourLayers, makePourPlan, currentPour } from './RecipeSystem';
 import { brewGrade } from './GradingSystem';
 import { beginPour, configFor, endPour, quickPrep, updatePourFrame } from './PourEngine';
 import { needlePosition, prepareNeedle, stopNeedle } from './NeedleEngine';
-import type { BrewActionResult, BrewResult, BrewSession } from './types';
+import { DEFAULT_BARISTA_TUNING, mergeBaristaTuning, performanceClock } from './Tuning';
+import type { BaristaTuning, BrewActionResult, BrewResult, BrewSession } from './types';
 
 export class BaristaMinigame {
   private session: BrewSession | null = null;
 
-  public constructor(private readonly random: RandomSource = systemRandom) {}
+  public constructor(
+    private readonly random: RandomSource = systemRandom,
+    private readonly clock: TimeSource = performanceClock,
+    private readonly defaultTuning: BaristaTuning = DEFAULT_BARISTA_TUNING,
+  ) {}
 
   public getSession(): BrewSession | null {
     return this.session;
   }
 
-  public begin(order: CustomerOrder, branch: number, pourAttempts: number[], now: number): BrewSession {
-    const plan = hasPour(order.drink) ? makePourPlan(order.drink, order.custom) : [];
+  public begin(order: CustomerOrder, branch: number, pourAttempts: number[], now: number, tuning: Partial<BaristaTuning> = {}): BrewSession {
+    const resolvedTuning = mergeBaristaTuning(this.defaultTuning, tuning);
+    const plan = hasPour(order.drink) ? limitPourLayers(makePourPlan(order.drink, order.custom), resolvedTuning.layerCount) : [];
     const needleOnly = !hasPour(order.drink);
     const firstCapp = order.drink === 2 && (pourAttempts[2] ?? 0) === 0;
     const presetLayers = needleOnly ? makePourPlan(order.drink, order.custom).map(step => ({ ...step })) : [];
@@ -42,7 +48,7 @@ export class BaristaMinigame {
       perfectPhases: 0,
       wrong: 0,
       introPour: firstCapp,
-      timer: Math.min(order.patience, Math.max(30, plan.length * 9 + 14)),
+      timer: Math.min(order.patience, resolvedTuning.timeLimit ?? Math.max(30, plan.length * 9 + 14)),
       message: needleOnly ? '🎯 Solo aguja: detén la extracción en la zona dorada.' : firstCapp ? '🌱 Primer vertido: banda ampliada para aprender. Selecciona Espresso.' : 'Selecciona la primera botella.',
       lastPourFrame: now,
       quickUsed: false,
@@ -51,6 +57,9 @@ export class BaristaMinigame {
       gaugeCenter: 0,
       gaugeSpan: 0,
       gaugeSpeed: 1,
+      tuning: resolvedTuning,
+      accuracyTotal: 0,
+      accuracySamples: 0,
     };
     if (needleOnly) prepareNeedle(this.session, this.random, now);
     return this.session;
@@ -84,8 +93,8 @@ export class BaristaMinigame {
     return { message: session.message };
   }
 
-  public beginPour(): BrewActionResult {
-    return beginPour(this.requireSession());
+  public beginPour(now = this.clock.now()): BrewActionResult {
+    return beginPour(this.requireSession(), now);
   }
 
   public endPour(now: number, skipUpdate = false): BrewActionResult {
@@ -103,7 +112,7 @@ export class BaristaMinigame {
     return this.session?.phase === 'finish' ? needlePosition(this.session, now) : 0;
   }
 
-  public stopNeedle(now: number): BrewActionResult {
+  public stopNeedle(now = this.clock.now()): BrewActionResult {
     return stopNeedle(this.requireSession(), now, this.random);
   }
 
@@ -115,7 +124,8 @@ export class BaristaMinigame {
     const grade = brewGrade(quality, perfect, session.wrong);
     const masteryGain = quality >= 1.17 && session.wrong === 0;
     const combo = perfect ? currentCombo + 1 : masteryGain ? Math.max(1, currentCombo) : 0;
-    const result: BrewResult = { order: session.order, branch: session.branch, quality, perfect, grade, masteryGain, combo, bestCombo: Math.max(currentCombo, combo) };
+    const accuracy = session.accuracySamples ? session.accuracyTotal / session.accuracySamples : 0;
+    const result: BrewResult = { order: session.order, branch: session.branch, quality, perfect, grade, masteryGain, combo, bestCombo: Math.max(currentCombo, combo), accuracy };
     this.session = null;
     return result;
   }

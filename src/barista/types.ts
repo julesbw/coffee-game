@@ -2,6 +2,14 @@ import type { CustomerOrder } from '../core/types';
 
 export type BaristaPhase = 'pour' | 'finish';
 
+export interface BaristaTuning {
+  bandMultiplier: number;
+  driftMultiplier: number;
+  layerCount: number | null;
+  timeLimit: number | null;
+  penaltyMultiplier: number;
+}
+
 export interface PourStep {
   name: string;
   amount: number;
@@ -37,6 +45,9 @@ export interface BrewSession {
   gaugeCenter: number;
   gaugeSpan: number;
   gaugeSpeed: number;
+  tuning: BaristaTuning;
+  accuracyTotal: number;
+  accuracySamples: number;
 }
 
 export interface BrewActionResult {
@@ -53,4 +64,5 @@ export interface BrewResult {
   masteryGain: boolean;
   combo: number;
   bestCombo: number;
+  accuracy: number;
 }

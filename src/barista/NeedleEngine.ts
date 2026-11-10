@@ -4,7 +4,7 @@ import { brewConfig } from '../data/balance';
 import type { BrewSession, BrewActionResult } from './types';
 import { finishScore } from './GradingSystem';
 
-export function prepareNeedle(session: BrewSession, random: RandomSource, now = performance.now()): void {
+export function prepareNeedle(session: BrewSession, random: RandomSource, now: number): void {
   const config = brewConfig[session.order.drink] ?? brewConfig[0];
   session.gaugeCenter = randomBetween(random, 25, 75);
   session.gaugeSpan = clamp(config.finishBand + randomBetween(random, -1.4, 1.4), 7, 19);
@@ -24,6 +24,8 @@ export function stopNeedle(session: BrewSession, now: number, random: RandomSour
   const diff = Math.abs(needlePosition(session, now) - session.gaugeCenter);
   const score = finishScore(diff, session.gaugeSpan);
   session.quality += score.points;
+  session.accuracyTotal += clamp(1 - diff / 50, 0, 1);
+  session.accuracySamples += 1;
   session.perfectPhases += score.perfect ? 1 : 0;
   session.message = score.label;
   return { message: score.label, sound: score.perfect ? 'perfect' : score.points < 0 ? 'bad' : 'good' };

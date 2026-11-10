@@ -6,19 +6,26 @@ import type { BrewSession, BrewActionResult } from './types';
 
 export function configFor(session: BrewSession) {
   const base = brewConfig[session.order.drink] ?? brewConfig[0];
+  const tuned = {
+    ...base,
+    band: base.band * session.tuning.bandMultiplier,
+    drift: base.drift * session.tuning.driftMultiplier,
+    finishBand: base.finishBand * session.tuning.bandMultiplier,
+    penalty: base.penalty * session.tuning.penaltyMultiplier,
+  };
   return session.introPour
-    ? { ...base, band: base.band + 3.5, drift: base.drift * .65, penalty: base.penalty * .8 }
-    : base;
+    ? { ...tuned, band: tuned.band + 3.5, drift: tuned.drift * .65, penalty: tuned.penalty * .8 }
+    : tuned;
 }
 
-export function beginPour(session: BrewSession): BrewActionResult {
+export function beginPour(session: BrewSession, now: number): BrewActionResult {
   if (session.phase !== 'pour' || session.pouring) return { message: session.message };
   if (!session.bottle) {
     session.message = 'Primero selecciona una botella.';
     return { message: session.message };
   }
   session.pouring = true;
-  session.lastPourFrame = performance.now();
+  session.lastPourFrame = now;
   return { message: session.message };
 }
 
@@ -59,6 +66,8 @@ export function endPour(session: BrewSession, now: number, skipUpdate = false): 
   const stabilityScore = session.pourDuration ? Math.max(.52, 1 - session.wobbleTime / session.pourDuration) : 1;
   const score = pourScore(error, config.band, stabilityScore, config.penalty);
   session.quality += score.points;
+  session.accuracyTotal += clamp(1 - error / Math.max(1, pour.amount), 0, 1);
+  session.accuracySamples += 1;
   session.layers.push({ name: pour.name, color: pour.color, amount: session.currentPour });
   session.totalFill += session.currentPour;
   session.pourIndex += 1;
