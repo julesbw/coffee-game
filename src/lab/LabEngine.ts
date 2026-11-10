@@ -47,6 +47,14 @@ export class BaristaLabEngine {
     return this.active ? cloneSettings(this.active.settings) : null;
   }
 
+  public getActiveSeed(): number | null {
+    return this.active?.seed ?? null;
+  }
+
+  public needlePosition(now = this.clock.now()): number {
+    return this.active?.minigame.needlePosition(now) ?? 0;
+  }
+
   public getLastAttempt(): LabAttempt | null {
     return this.lastAttempt ? cloneAttempt(this.lastAttempt) : null;
   }
@@ -86,8 +94,8 @@ export class BaristaLabEngine {
   public tick(now = this.clock.now()): void {
     const active = this.active;
     if (!active) return;
-    this.advance(active, now);
-    this.notify();
+    const completed = this.advance(active, now);
+    if (completed) this.notify();
   }
 
   public selectBottle(name: string, now = this.clock.now()): BrewActionResult | null {
