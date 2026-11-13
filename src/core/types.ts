@@ -136,10 +136,44 @@ export interface FinancialSummary {
   overhead: number;
 }
 
+export type FinancialTransactionKind =
+  | 'operating-revenue'
+  | 'ingredient-cost'
+  | 'wages'
+  | 'rent'
+  | 'marketing'
+  | 'capital-expense'
+  | 'extraordinary-expense'
+  | 'bonus-income';
+
+export interface FinancialTransaction {
+  at: number;
+  amount: number;
+  kind: FinancialTransactionKind;
+}
+
+export interface FinancialReport {
+  period: number;
+  start: number;
+  end: number;
+  sales: number;
+  ingredients: number;
+  wages: number;
+  rent: number;
+  marketing: number;
+  operatingNet: number;
+  bonusIncome: number;
+  capitalExpenses: number;
+  extraordinaryExpenses: number;
+  nonOperatingNet: number;
+  cashMovement: number;
+  transactionCount: number;
+}
+
 export interface SaveEnvelope {
   format: 'cafe-imperio-save';
   schemaVersion: 1;
-  gameVersion: '0.8.2';
+  gameVersion: '0.8.3';
   exportedAt: string;
   slot: { number: number; name: string };
   state: GameState;

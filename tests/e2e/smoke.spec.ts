@@ -11,6 +11,32 @@ test('starts a new slot and renders the playable café shell', async ({ page }) 
   await expect(page.locator('#scene')).toBeVisible();
 });
 
+test('keeps the primary business metrics sticky and shortcuts secondary', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-slot-play="1"]').click();
+
+  await expect(page.locator('#cash')).toContainText('$320');
+  await expect(page.locator('#rating')).toContainText('76 / 100');
+  await expect(page.locator('#flow')).toHaveText('—');
+  await expect(page.locator('#finance-panel')).toContainText('Últimos 30 s');
+  await expect(page.locator('#desktop-toolbar')).toBeVisible();
+  await expect(page.locator('#desktop-toolbar [data-jump]')).toHaveCount(5);
+
+  const sticky = await page.locator('.top').evaluate(element => getComputedStyle(element).position);
+  expect(sticky).toBe('sticky');
+
+  await page.evaluate(() => {
+    const debug = (window as Window & { __cafeDebug?: { game: { getState: () => { money: number; branches: Array<{ rating: number }> } }; ui: { render: () => void } } }).__cafeDebug;
+    if (!debug) throw new Error('Debug bridge unavailable');
+    const state = debug.game.getState();
+    state.money = 123;
+    state.branches[0]!.rating = 88;
+    debug.ui.render();
+  });
+  await expect(page.locator('#cash')).toContainText('$123');
+  await expect(page.locator('#rating')).toContainText('88 / 100');
+});
+
 test('keeps Space from scrolling while a manual workshop is active', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-slot-play="1"]').click();

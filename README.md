@@ -2,7 +2,7 @@
 Un cozy pixel-art café management tycoon donde automatizar no significa dejar de tomar decisiones.
 
 Café Imperio es un videojuego de gestión de cafeterías para navegador. Empiezas atendiendo pedidos personalmente y, conforme crece el negocio, contratas baristas, mejoras equipos, amplías el menú y abres nuevas sucursales. La clave no es generar dinero con clics infinitos: es equilibrar demanda, calidad, reputación, capacidad de atención y rentabilidad.
-Estado: v0.8.2 — Barista Balance, disponible como aplicación modular TypeScript + Vite. El HTML monolítico se conserva como referencia ejecutable en `legacy/`.
+Estado: v0.8.3 — Barista Balance + informe financiero, disponible como aplicación modular TypeScript + Vite. El HTML monolítico se conserva como referencia ejecutable en `legacy/`.
 
 🎮 Filosofía de diseño
 
@@ -12,12 +12,13 @@ Estado: v0.8.2 — Barista Balance, disponible como aplicación modular TypeScri
 - Dificultad justa: las bebidas avanzadas exigen más habilidad, pero compensan el tiempo invertido. Un error no debería arruinar una partida.
 - Estética cozy: pixel art cálido, personajes animados, cafeterías con personalidad y una interfaz cómoda para escritorio y móvil.
 - Progresión sostenible: llegar a la última sucursal no debería equivaler a terminar todo lo interesante del juego.
-  ✅ Qué incluye la v0.8.2
+  ✅ Qué incluye la v0.8.3
   Gestión del negocio
 - Cinco sucursales: Esquina Aurora, Paseo Central, Jardín Botánico, Distrito Creativo y Skyline Reserve.
 - Clientes con pedidos y paciencia: las esperas excesivas pueden provocar abandonos y afectar la reputación.
 - Empleados: contratación, entrenamiento, atributos de habilidad/velocidad, salarios y despido con confirmación.
 - Economía: ingresos por ventas, ingredientes, nómina, alquiler, precios ajustables y resultados netos.
+- Informe financiero: el HUD muestra saldo de caja en tiempo real y el resultado operativo del último periodo completo de 30 segundos.
 - Mejoras: máquina de espresso, publicidad y decoración.
 - Reputación y boca a boca: el marketing y la buena atención pueden generar crecimiento gradual de la demanda.
 - Preferencias de clientes: algunos sugieren bebidas aún bloqueadas, incentivando ampliar el menú sin generar pedidos imposibles.
@@ -34,6 +35,10 @@ Estado: v0.8.2 — Barista Balance, disponible como aplicación modular TypeScri
 En bebidas avanzadas eliges la botella, mantienes presionado para verter y sueltas cerca de la marca objetivo. La estabilidad, el tiempo y el error influyen en la calidad. También existen personalizaciones como doble espresso o sin espuma, rachas de preparación y maestría por receta. El primer Cappuccino ofrece una introducción más indulgente. Las primeras tres entregas manuales funcionan como tutorial.
 
 La v0.8.2 registra las últimas diez calificaciones por bebida para facilitar pruebas de balance.
+
+El informe financiero es exclusivamente runtime: no se serializa en los slots. Cada movimiento se clasifica una vez como operación (ventas, ingredientes, salarios, renta o marketing), inversión, gasto extraordinario o bonificación. Las compras de mejoras/sucursales y las recompensas no inflan el resultado operativo; el panel las muestra aparte dentro del movimiento total de caja. Las pausas, pestañas en segundo plano y cambios de sucursal no crean tiempo simulado ni reinician el periodo activo.
+
+Limitaciones conocidas: al cargar o iniciar una partida el informe vuelve al marcador neutral y empieza a acumular un nuevo periodo; no reconstruye informes históricos desde un guardado anterior. El progreso fuera de línea, las misiones y el fondo de emergencia se clasifican como bonificaciones no operativas, por lo que afectan al saldo y al movimiento de caja, pero no al resultado operativo.
 🕹️ Controles de escritorio
 Control Acción
 N Atender el siguiente pedido disponible

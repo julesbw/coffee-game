@@ -4,16 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f6e6cf">
-    <title>Café Imperio — v0.8.2 · Desktop Edition</title>
+    <title>Café Imperio — v0.8.3 · Desktop Edition</title>
     <link rel="stylesheet" href="/src/styles/main.css">
   </head>
   <body class="slotting">
     <div class="app">
-      <header class="top">
+      <header class="top" aria-label="Resumen del negocio">
         <div class="brand"><div class="brand-logo">☕</div><div><h1>Café Imperio</h1><p>Cozy Management · Un pequeño negocio, grandes decisiones</p></div></div>
-        <div class="metrics"><div class="metric"><small>💰 Dinero disponible</small><b id="cash">$320</b></div><div class="metric"><small>📈 Flujo neto / min</small><b id="flow">—</b></div><div class="metric"><small>🌿 Reputación</small><b id="rating">76 / 100</b></div><div class="metric"><small>☕ Pedidos completados</small><b id="total-served">0</b></div></div>
+        <div class="metrics"><div class="metric metric-primary"><small>💰 Saldo en caja</small><b id="cash">$320</b></div><div class="metric metric-primary"><small>📈 Resultado operativo · Últimos 30 s</small><b id="flow">—</b></div><div class="metric metric-primary"><small>🌿 Reputación</small><b id="rating">76 / 100</b></div><div class="metric metric-secondary"><small>☕ Pedidos completados</small><b id="total-served">0</b></div></div>
       </header>
-      <nav class="desktop-toolbar" id="desktop-toolbar" aria-label="Atajos de gestión para escritorio">
+      <nav class="desktop-toolbar" id="desktop-toolbar" aria-label="Navegación secundaria y atajos de gestión">
         <span class="desk-info" id="desktop-overview">☕ Tu cafetería · <b>Preparando el turno…</b></span>
         <button type="button" data-jump="shop-scene">🏡 Local</button>
         <button type="button" data-jump="order-panel">🧾 Pedidos</button>
@@ -39,7 +39,7 @@
           <section class="hero"><div class="hero-content"><div class="overline" id="branch-tag">SUCURSAL 01 · BARRIO</div><h2 id="branch-title">Esquina Aurora</h2><p id="branch-desc">Un café cálido en una esquina tranquila. El secreto es hacer que los vecinos quieran volver.</p><div class="hero-buttons"><button id="manual-btn" class="btn">☕ Atender pedido (minijuego)</button><button id="promo-btn" class="btn outline">📣 Promoción local</button></div><p class="hint" id="hero-hint" style="color:#ecd4b8;margin:10px 0 0">Los primeros 3 pedidos son el tutorial. Espresso y Latte usan solo aguja; desde Cappuccino, vierte capas y termina con la aguja.</p></div><div class="hero-decor">🫖</div></section>
           <section class="panel station barista-station" id="station" hidden aria-label="Taller interactivo de barista">
             <div class="station-core">
-              <div class="meta"><div><p class="overline" style="margin-bottom:3px">☕ THE BARISTA UPDATE · V0.8.2</p><h3>Prepara el pedido</h3><p class="sub">Espresso y Latte: solo aguja. Para recetas avanzadas: vierte las capas y termina con la aguja.</p></div><div class="clock" id="clock">25s</div><button type="button" class="focus-toggle" id="focus-toggle" aria-pressed="false" title="Ampliar o minimizar el taller (F)">⛶ Ampliar taller <span class="desk-key">F</span></button></div>
+              <div class="meta"><div><p class="overline" style="margin-bottom:3px">☕ THE BARISTA UPDATE · V0.8.3</p><h3>Prepara el pedido</h3><p class="sub">Espresso y Latte: solo aguja. Para recetas avanzadas: vierte las capas y termina con la aguja.</p></div><div class="clock" id="clock">25s</div><button type="button" class="focus-toggle" id="focus-toggle" aria-pressed="false" title="Ampliar o minimizar el taller (F)">⛶ Ampliar taller <span class="desk-key">F</span></button></div>
               <div class="ticket" id="ticket">☕ Espresso · Pedido #1</div>
               <div class="brew-mastery-row"><span id="mastery-badge">📖 Receta nueva</span><span id="combo-badge">🔥 Combo 0</span><span id="tier-payout">💰 Propina por habilidad</span><button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false" title="Activar sonidos del taller">🔇 Sonido</button></div>
               <div class="step-row" id="steps"></div>
@@ -62,13 +62,13 @@
         </main>
         <aside class="right">
           <section class="panel panel-pad" id="staff-panel"><h3>👩‍🍳 Tu equipo</h3><p class="sub">Empleados con experiencia y nómina. Contrata, observa y entrena.</p><div class="roster" id="roster"></div><div class="staff-footer"><div style="display:flex;justify-content:space-between;gap:7px"><span>Nómina de esta sucursal</span><b id="payroll">$0/min</b></div><div style="display:flex;justify-content:space-between;gap:7px"><span>Renta de esta sucursal</span><b id="rent">$0/min</b></div></div><button class="btn hire" id="hire">+ Contratar barista · $125</button></section>
-          <section class="panel panel-pad" id="finance-panel"><h3>🧾 Resultados financieros</h3><p class="sub">Balance de los últimos 60 segundos, no solo facturación.</p><div class="ledger"><div class="ledger-row"><span>Ventas</span><span id="sales-minute" class="positive">+$0</span></div><div class="ledger-row"><span>Ingredientes</span><span id="ingredients-minute" class="negative">−$0</span></div><div class="ledger-row"><span>Salarios y renta</span><span id="overhead-minute" class="negative">−$0</span></div><div class="ledger-row"><b>Resultado neto</b><strong id="net-minute">$0</strong></div></div><div class="advice" id="finance-advice">Consejo: una cafetería vacía con muchos baristas también cuesta dinero.</div></section>
+          <section class="panel panel-pad" id="finance-panel"><h3>🧾 Informe financiero</h3><p class="sub">Resultado operativo del último periodo completado: <b>Últimos 30 s</b>. El saldo de caja sigue actualizándose en tiempo real.</p><div class="ledger"><div class="ledger-row"><span>Ventas brutas</span><span id="sales-minute">—</span></div><div class="ledger-row"><span>Ingredientes</span><span id="ingredients-minute">—</span></div><div class="ledger-row"><span>Salarios</span><span id="wages-period">—</span></div><div class="ledger-row"><span>Renta</span><span id="rent-period">—</span></div><div class="ledger-row"><span>Marketing</span><span id="marketing-period">—</span></div><div class="ledger-row"><span>Bonificaciones no operativas</span><span id="bonus-period">—</span></div><div class="ledger-row"><span>Inversiones y compras</span><span id="capital-period">—</span></div><div class="ledger-row"><span>Gastos extraordinarios</span><span id="extraordinary-period">—</span></div><div class="ledger-row"><span>Movimiento no operativo</span><span id="non-operating-period">—</span></div><div class="ledger-row"><span>Movimiento total de caja</span><span id="cash-movement-period">—</span></div><div class="ledger-row"><b>Resultado operativo</b><strong id="net-minute">—</strong></div></div><div class="advice" id="finance-advice">El primer informe aparecerá al completar 30 segundos de actividad.</div></section>
           <section class="eventbox"><h3 id="event-title">🌦️ El barrio cambia</h3><p id="event-desc">A veces habrá más clientes, a veces menos. Adapta precios y personal.</p><p style="font-weight:800;margin-top:10px" id="event-time">Próximo evento en 40s</p></section>
           <section class="panel panel-pad"><h3>🎯 Objetivos</h3><p class="sub">Pequeñas victorias de un negocio bien llevado.</p><div id="milestones"></div></section>
           <section class="panel panel-pad"><h3>🪙 Fondo de emergencia</h3><p class="sub">Si un mal manejo te deja sin liquidez, puedes solicitar un apoyo limitado.</p><button id="rescue" class="btn outline" style="width:100%;margin-top:10px">Solicitar $250</button><p class="hint" id="rescue-hint">Disponible solo con menos de $100 en caja.</p></section>
         </aside>
       </div>
-      <p class="footer">Café Imperio · v0.8.2 · Barista Balance · Tres slots y respaldos JSON</p>
+      <p class="footer">Café Imperio · v0.8.3 · Barista Balance · Tres slots y respaldos JSON</p>
     </div>
     <div class="focus-backdrop" id="focus-backdrop" hidden aria-hidden="true"></div><div id="toast" class="flash" role="status" aria-live="polite"></div>
 

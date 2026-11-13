@@ -21,3 +21,13 @@ h1,h2,h3,h4,.pixel{font-family:'Courier New',monospace;letter-spacing:-.055em}bu
 @media(min-width:610px) and (max-width:1170px){body.desktop-focus{overflow:hidden}body.desktop-focus .barista-station{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:210;width:calc(100vw - 28px);max-height:calc(100dvh - 28px);overflow-y:auto;padding:16px 18px;box-shadow:9px 10px 0 #18110e66}body.desktop-focus .station-desk-aside{display:none}body.desktop-focus .barista-station .brew-deck{grid-template-columns:170px minmax(0,1fr)}body.desktop-focus .barista-station #brew-canvas{max-width:170px}}
 @media(max-width:609px){.focus-toggle{display:none}}@media(max-width:650px){.bottle .hotkey{display:none}}
 .recipe .brew-tier{color:#91623f;font-weight:750;display:block;margin-top:5px}.recipe .brew-history{color:#4e7c63;display:block;margin-top:4px;font-size:9px}.brew-cup-pane.needle-only .cup-stability,.brew-cup-pane.needle-only .stability-track{opacity:.25}
+
+/* v0.8.3: the business summary stays visible while the shortcut row remains secondary. */
+html,body{overflow-anchor:none}
+.top{position:sticky;top:0;z-index:80;padding:10px 0 12px;margin-bottom:12px;background:#f6e6cfee;border-bottom:2px solid #dec09c;backdrop-filter:blur(10px)}
+.metrics{flex:1}
+.metric-primary{border-color:#af8059}
+.metric-secondary{opacity:.78}
+.desktop-toolbar{display:flex;position:relative;top:auto;align-items:center;gap:8px;padding:9px 12px;margin:0 0 18px;background:#f9eddbf5;border:2px solid #c6a07a;box-shadow:3px 4px 0 #d6b08b;border-radius:7px;backdrop-filter:blur(10px);overflow-x:auto}
+.desktop-toolbar .desk-info{white-space:nowrap}
+@media(max-width:760px){.desktop-toolbar{padding:7px;gap:5px;margin-bottom:14px}.desktop-toolbar .desk-info{display:none}.desktop-toolbar button{padding:6px 8px;font-size:11px}}

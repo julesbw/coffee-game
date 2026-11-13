@@ -2,7 +2,7 @@
 
 ## Scope
 
-The modular application is an extraction of v0.8.2, not a balance or content redesign. The original monolith remains available at `cafe_imperio_barista_balance_v082.html` and is copied byte-for-byte to `legacy/cafe_imperio_barista_balance_v082.html`.
+The modular application is an extraction of v0.8.3, not a balance or content redesign. The original monolith remains available at `cafe_imperio_barista_balance_v082.html` and is copied byte-for-byte to `legacy/cafe_imperio_barista_balance_v082.html`.
 
 The application has no backend, account system, external runtime assets, or UI framework. Pixel art is still rendered with Canvas 2D and the existing CSS visual language is preserved.
 
@@ -23,6 +23,8 @@ main.ts
        ├─ workshop.updateFrame(now)
        └─ periodic UI refresh and automatic save
 ```
+
+`Game` owns a runtime-only `FinancialReportingSystem`. The game loop advances simulation and reporting together only while the active game is visible; the system publishes the last fully completed 30-second period and is reset when a slot is loaded or a new game starts. Its transaction journal is not part of `GameState` or any save envelope.
 
 `GameState` contains durable gameplay state. Temporary workshop state is owned by `BaristaMinigame`; focus mode, slot dialogs, toast messages, and Canvas visitor positions remain UI/runtime state and are never serialized.
 
@@ -52,6 +54,7 @@ Tuning is injected into `BaristaMinigame` with identity defaults. Band width, dr
 ### Simulation systems
 
 - `EconomySystem.ts`: demand, prices, ingredient cost, wages, rent, preparation time, capacity, financial windows, and offline-net estimates.
+- `FinancialReportingSystem.ts`: runtime-only 30-second operating reports and one-time transaction classification; it is never serialized into `GameState`.
 - `CustomerSystem.ts`: weighted drink choice, queueing, customization requests, delivery, abandonment, and customer cost.
 - `StaffSystem.ts`: hiring, training, dismissal, severance, and staff eligibility checks.
 - `ReputationSystem.ts`: rating changes and capped word-of-mouth growth.
@@ -104,7 +107,7 @@ The envelope remains:
 {
   "format": "cafe-imperio-save",
   "schemaVersion": 1,
-  "gameVersion": "0.8.2",
+  "gameVersion": "0.8.3",
   "exportedAt": "...",
   "slot": { "number": 1, "name": "Slot 1" },
   "state": {}

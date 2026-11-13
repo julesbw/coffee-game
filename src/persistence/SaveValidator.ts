@@ -125,5 +125,5 @@ export function normalizeState(raw: unknown, random: RandomSource = systemRandom
 }
 
 export function packageSave(state: GameState, slot: number, exportedAt: string): SaveEnvelope {
-  return { format: SAVE_FORMAT, schemaVersion: 1, gameVersion: '0.8.2', exportedAt, slot: { number: slot, name: `Slot ${slot}` }, state };
+  return { format: SAVE_FORMAT, schemaVersion: 1, gameVersion: '0.8.3', exportedAt, slot: { number: slot, name: `Slot ${slot}` }, state };
 }

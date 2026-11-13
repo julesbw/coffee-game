@@ -1,4 +1,4 @@
-import type { CustomerOrder, GameState, RandomSource } from '../core/types';
+import type { CustomerOrder, FinancialTransaction, GameState, RandomSource } from '../core/types';
 import { clamp, randomBetween } from '../core/GameState';
 import { branches } from '../data/branches';
 import { drinks } from '../data/recipes';
@@ -53,7 +53,7 @@ export function enqueue(state: GameState, branchIndex: number, random: RandomSou
   return order;
 }
 
-export function deliver(state: GameState, elapsedSim: number, branchIndex: number, order: CustomerOrder, quality: number, manualOrder = false, perfect = false): number {
+export function deliver(state: GameState, elapsedSim: number, branchIndex: number, order: CustomerOrder, quality: number, manualOrder = false, perfect = false, record?: (transaction: FinancialTransaction) => void): number {
   const branch = state.branches[branchIndex];
   if (!branch) return 0;
   const masteryTip = manualOrder && !hasPour(order.drink) && (state.mastery[order.drink] ?? 0) >= 5 ? 1.06 : 1;
@@ -64,6 +64,8 @@ export function deliver(state: GameState, elapsedSim: number, branchIndex: numbe
   branch.earned += sale;
   branch.spent += ingredientsCost;
   pushFinance(state, elapsedSim, sale, ingredientsCost, 0);
+  record?.({ at: elapsedSim, amount: sale, kind: 'operating-revenue' });
+  record?.({ at: elapsedSim, amount: -ingredientsCost, kind: 'ingredient-cost' });
   branch.served += 1;
   state.totalServed += 1;
   if (perfect) state.perfect += 1;
@@ -86,7 +88,7 @@ export function hasPour(drink: number): boolean {
   return drink >= 2;
 }
 
-export function loseOrder(state: GameState, elapsedSim: number, branchIndex: number, order: CustomerOrder, waste = false): number {
+export function loseOrder(state: GameState, elapsedSim: number, branchIndex: number, order: CustomerOrder, waste = false, record?: (transaction: FinancialTransaction) => void): number {
   const branch = state.branches[branchIndex];
   if (!branch) return 0;
   branch.lost += 1;
@@ -97,5 +99,6 @@ export function loseOrder(state: GameState, elapsedSim: number, branchIndex: num
   state.money -= cost;
   branch.spent += cost;
   pushFinance(state, elapsedSim, 0, cost, 0);
+  record?.({ at: elapsedSim, amount: -cost, kind: 'ingredient-cost' });
   return cost;
 }

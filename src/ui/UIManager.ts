@@ -31,11 +31,10 @@ export class UIManager {
     const branch = state.branches[state.selected];
     const definition = branches[state.selected] ?? branches[0];
     if (!branch || !definition) return;
-    const financials = this.game.financials();
-    const net = financials.sales - financials.ingredients - financials.overhead;
+    const report = this.game.getFinancialReport();
     const owned = state.branches.filter(item => item.owned);
     this.text('cash', money(state.money)); this.element('cash').className = state.money < 0 ? 'negative' : '';
-    const minutes = Math.max(12, Math.min(this.game.getElapsedSim(), 60)) / 60; this.text('flow', `${net >= 0 ? '+' : ''}${money(net / minutes)}/min`); this.element('flow').className = net < 0 ? 'negative' : '';
+    this.text('flow', report ? this.formatSigned(report.operatingNet) : '—'); this.element('flow').className = report && report.operatingNet < 0 ? 'negative' : '';
     this.text('rating', `${Math.round(owned.reduce((sum, item) => sum + item.rating, 0) / Math.max(1, owned.length))} / 100`); this.text('total-served', state.totalServed.toLocaleString('es-MX'));
     this.text('branch-title', definition.name); this.text('branch-desc', definition.desc); this.text('branch-tag', `SUCURSAL 0${state.selected + 1} · ${definition.area.toUpperCase()}`);
     const manual = this.game.getManual(); this.text('manual-btn', manual ? '👩‍🍳 Pedido en curso…' : state.manualCount < 3 ? '☕ Preparar café sencillo' : '☕ Atender pedido (minijuego)'); (this.element('manual-btn') as HTMLButtonElement).disabled = !!manual || branch.queue.length === 0;
@@ -87,7 +86,26 @@ export class UIManager {
   }
 
   private renderFinances(): void {
-    const state = this.game.getState(); const branch = state.branches[state.selected]; const values = this.game.financials(); const net = values.sales - values.ingredients - values.overhead; this.text('sales-minute', `+${money(values.sales)}`); this.text('ingredients-minute', `−${money(values.ingredients)}`); this.text('overhead-minute', `−${money(values.overhead)}`); this.text('net-minute', money(net)); this.element('net-minute').setAttribute('style', `color:${net >= 0 ? '#47805b' : '#b96052'}`); this.text('finance-advice', net < 0 ? '⚠️ Estás gastando más de lo que vendes. Controla plantilla, precios y demanda.' : (branch?.rating ?? 0) < 65 ? 'Ingresos positivos, pero tus clientes salen insatisfechos. Prioriza la experiencia.' : state.totalServed === 0 ? 'Empieza atendiendo pedidos. Cuando contrates, recuerda que cada sueldo es un gasto fijo.' : 'Tu negocio genera beneficios. Antes de expandirte, comprueba que tu equipo puede sostener la demanda.'); const rescue = this.element('rescue') as HTMLButtonElement; rescue.disabled = state.money >= 100 || state.helpCooldown > this.game.getElapsedSim(); this.text('rescue-hint', state.helpCooldown > this.game.getElapsedSim() ? `Apoyo disponible en ${Math.ceil(state.helpCooldown - this.game.getElapsedSim())} segundos.` : 'Disponible solo si tu saldo baja de $100.');
+    const state = this.game.getState(); const branch = state.branches[state.selected]; const report = this.game.getFinancialReport();
+    this.text('sales-minute', report ? `+${money(report.sales)}` : '—');
+    this.text('ingredients-minute', report ? `−${money(report.ingredients)}` : '—');
+    this.text('wages-period', report ? `−${money(report.wages)}` : '—');
+    this.text('rent-period', report ? `−${money(report.rent)}` : '—');
+    this.text('marketing-period', report ? `−${money(report.marketing)}` : '—');
+    this.text('bonus-period', report ? `+${money(report.bonusIncome)}` : '—');
+    this.text('capital-period', report ? `−${money(report.capitalExpenses)}` : '—');
+    this.text('extraordinary-period', report ? `−${money(report.extraordinaryExpenses)}` : '—');
+    this.text('non-operating-period', report ? this.formatSigned(report.nonOperatingNet) : '—');
+    this.text('cash-movement-period', report ? this.formatSigned(report.cashMovement) : '—');
+    this.text('net-minute', report ? this.formatSigned(report.operatingNet) : '—');
+    this.element('sales-minute').className = report ? 'positive' : '';
+    for (const id of ['ingredients-minute', 'wages-period', 'rent-period', 'marketing-period', 'capital-period', 'extraordinary-period']) this.element(id).className = report ? 'negative' : '';
+    this.element('bonus-period').className = report ? 'positive' : '';
+    this.element('non-operating-period').className = report ? report.nonOperatingNet >= 0 ? 'positive' : 'negative' : '';
+    this.element('cash-movement-period').className = report ? report.cashMovement >= 0 ? 'positive' : 'negative' : '';
+    this.element('net-minute').setAttribute('style', `color:${!report ? '#8c6a53' : report.operatingNet >= 0 ? '#47805b' : '#b96052'}`);
+    this.text('finance-advice', !report ? '⏳ El primer informe aparecerá al completar 30 segundos de actividad.' : report.operatingNet < 0 ? '⚠️ El resultado operativo fue negativo. Controla plantilla, precios y demanda.' : (branch?.rating ?? 0) < 65 ? 'Resultado operativo positivo, pero tus clientes salen insatisfechos. Prioriza la experiencia.' : state.totalServed === 0 ? 'Empieza atendiendo pedidos. Los sueldos y la renta se acumulan proporcionalmente.' : 'Resultado operativo positivo. Las compras y bonificaciones se muestran aparte del informe.');
+    const rescue = this.element('rescue') as HTMLButtonElement; rescue.disabled = state.money >= 100 || state.helpCooldown > this.game.getElapsedSim(); this.text('rescue-hint', state.helpCooldown > this.game.getElapsedSim() ? `Apoyo disponible en ${Math.ceil(state.helpCooldown - this.game.getElapsedSim())} segundos.` : 'Disponible solo si tu saldo baja de $100.');
   }
 
   private renderMilestones(): void {
@@ -100,6 +118,10 @@ export class UIManager {
 
   private renderDesktopStatus(): void {
     const state = this.game.getState(); const branch = state.branches[state.selected]; const definition = branches[state.selected]; const session = this.game.getManual(); if (!definition || !branch) return; this.element('desktop-overview').innerHTML = `☕ <b>${definition.name}</b> · ${branch.queue.length} en fila · ${Math.round(branch.rating)}/100 reputación`; const serve = this.element('desktop-serve') as HTMLButtonElement; serve.disabled = !!session || !branch.queue.length; serve.innerHTML = session ? '☕ En preparación…' : '☕ Atender <span class="desk-key">N</span>';
+  }
+
+  private formatSigned(value: number): string {
+    return value >= 0 ? `+${money(value)}` : money(value);
   }
 
   private element(id: string): HTMLElement { const element = this.document.getElementById(id); if (!element) throw new Error(`Falta el elemento #${id}.`); return element; }
