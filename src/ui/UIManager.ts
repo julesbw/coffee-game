@@ -7,6 +7,7 @@ import { Game } from '../core/Game';
 import { money } from '../core/GameState';
 import { hireCost, trainCost, upgradeCost } from '../systems/EconomySystem';
 import { WorkshopUI } from './WorkshopUI';
+import { buildLabel } from '../config/build';
 
 export class UIManager {
   public readonly workshop: WorkshopUI;
@@ -31,6 +32,7 @@ export class UIManager {
     const branch = state.branches[state.selected];
     const definition = branches[state.selected] ?? branches[0];
     if (!branch || !definition) return;
+    this.text('build-version', buildLabel());
     const report = this.game.getFinancialReport();
     const owned = state.branches.filter(item => item.owned);
     this.text('cash', money(state.money)); this.element('cash').className = state.money < 0 ? 'negative' : '';

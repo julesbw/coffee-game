@@ -1,0 +1,20 @@
+[Unit]
+Description=Café Imperio stable static server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cafe-imperio
+Group=cafe-imperio
+WorkingDirectory=/srv/cafe-imperio
+ExecStart=/usr/bin/python3 -m http.server 8787 --bind 127.0.0.1 --directory /srv/cafe-imperio/current
+Restart=on-failure
+RestartSec=2s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

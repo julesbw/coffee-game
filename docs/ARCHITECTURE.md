@@ -2,7 +2,7 @@
 
 ## Scope
 
-The modular application is an extraction of v0.8.3, not a balance or content redesign. The original monolith remains available at `cafe_imperio_barista_balance_v082.html` and is copied byte-for-byte to `legacy/cafe_imperio_barista_balance_v082.html`.
+The modular application is an extraction of v0.8.4, not a balance or content redesign. The original monolith remains available at `cafe_imperio_barista_balance_v082.html` and is copied byte-for-byte to `legacy/cafe_imperio_barista_balance_v082.html`.
 
 The application has no backend, account system, external runtime assets, or UI framework. Pixel art is still rendered with Canvas 2D and the existing CSS visual language is preserved.
 
@@ -27,6 +27,8 @@ main.ts
 `Game` owns a runtime-only `FinancialReportingSystem`. The game loop advances simulation and reporting together only while the active game is visible; the system publishes the last fully completed 30-second period and is reset when a slot is loaded or a new game starts. Its transaction journal is not part of `GameState` or any save envelope.
 
 `GameState` contains durable gameplay state. Temporary workshop state is owned by `BaristaMinigame`; focus mode, slot dialogs, toast messages, and Canvas visitor positions remain UI/runtime state and are never serialized.
+
+Build metadata is injected from the canonical `package.json` version and the `VITE_COMMIT_SHA` environment value. Production builds disable source maps and are validated to contain only compiled application artifacts; the development-only Lab branch is removed by the Vite production build.
 
 The simulation does not import DOM or Canvas modules. Systems modify the typed state and publish small events such as toasts, sound cues, session completion, and visitor effects. Rendering and UI subscribe to those events.
 

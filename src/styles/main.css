@@ -22,7 +22,7 @@ h1,h2,h3,h4,.pixel{font-family:'Courier New',monospace;letter-spacing:-.055em}bu
 @media(max-width:609px){.focus-toggle{display:none}}@media(max-width:650px){.bottle .hotkey{display:none}}
 .recipe .brew-tier{color:#91623f;font-weight:750;display:block;margin-top:5px}.recipe .brew-history{color:#4e7c63;display:block;margin-top:4px;font-size:9px}.brew-cup-pane.needle-only .cup-stability,.brew-cup-pane.needle-only .stability-track{opacity:.25}
 
-/* v0.8.3: the business summary stays visible while the shortcut row remains secondary. */
+/* v0.8.4: the business summary stays visible while the shortcut row remains secondary. */
 html,body{overflow-anchor:none}
 .top{position:sticky;top:0;z-index:80;padding:10px 0 12px;margin-bottom:12px;background:#f6e6cfee;border-bottom:2px solid #dec09c;backdrop-filter:blur(10px)}
 .metrics{flex:1}

@@ -173,7 +173,7 @@ export interface FinancialReport {
 export interface SaveEnvelope {
   format: 'cafe-imperio-save';
   schemaVersion: 1;
-  gameVersion: '0.8.3';
+  gameVersion: string;
   exportedAt: string;
   slot: { number: number; name: string };
   state: GameState;

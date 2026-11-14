@@ -4,13 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f6e6cf">
-    <title>Café Imperio — v0.8.3 · Desktop Edition</title>
+    <title>Café Imperio — v__APP_VERSION__ · Desktop Edition</title>
     <link rel="stylesheet" href="/src/styles/main.css">
   </head>
   <body class="slotting">
     <div class="app">
       <header class="top" aria-label="Resumen del negocio">
-        <div class="brand"><div class="brand-logo">☕</div><div><h1>Café Imperio</h1><p>Cozy Management · Un pequeño negocio, grandes decisiones</p></div></div>
+        <div class="brand"><div class="brand-logo">☕</div><div><h1>Café Imperio</h1><p>Cozy Management · Un pequeño negocio, grandes decisiones · <span id="build-version">v__APP_VERSION__ · build __BUILD_COMMIT__</span></p></div></div>
         <div class="metrics"><div class="metric metric-primary"><small>💰 Saldo en caja</small><b id="cash">$320</b></div><div class="metric metric-primary"><small>📈 Resultado operativo · Últimos 30 s</small><b id="flow">—</b></div><div class="metric metric-primary"><small>🌿 Reputación</small><b id="rating">76 / 100</b></div><div class="metric metric-secondary"><small>☕ Pedidos completados</small><b id="total-served">0</b></div></div>
       </header>
       <nav class="desktop-toolbar" id="desktop-toolbar" aria-label="Navegación secundaria y atajos de gestión">
@@ -68,7 +68,7 @@
           <section class="panel panel-pad"><h3>🪙 Fondo de emergencia</h3><p class="sub">Si un mal manejo te deja sin liquidez, puedes solicitar un apoyo limitado.</p><button id="rescue" class="btn outline" style="width:100%;margin-top:10px">Solicitar $250</button><p class="hint" id="rescue-hint">Disponible solo con menos de $100 en caja.</p></section>
         </aside>
       </div>
-      <p class="footer">Café Imperio · v0.8.3 · Barista Balance · Tres slots y respaldos JSON</p>
+      <p class="footer">Café Imperio · v__APP_VERSION__ · Barista Balance · Tres slots y respaldos JSON</p>
     </div>
     <div class="focus-backdrop" id="focus-backdrop" hidden aria-hidden="true"></div><div id="toast" class="flash" role="status" aria-live="polite"></div>
 

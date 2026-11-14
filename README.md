@@ -2,7 +2,7 @@
 Un cozy pixel-art café management tycoon donde automatizar no significa dejar de tomar decisiones.
 
 Café Imperio es un videojuego de gestión de cafeterías para navegador. Empiezas atendiendo pedidos personalmente y, conforme crece el negocio, contratas baristas, mejoras equipos, amplías el menú y abres nuevas sucursales. La clave no es generar dinero con clics infinitos: es equilibrar demanda, calidad, reputación, capacidad de atención y rentabilidad.
-Estado: v0.8.3 — Barista Balance + informe financiero, disponible como aplicación modular TypeScript + Vite. El HTML monolítico se conserva como referencia ejecutable en `legacy/`.
+Estado: v0.8.4 — Barista Balance + despliegue estable privado, disponible como aplicación modular TypeScript + Vite. El HTML monolítico se conserva como referencia ejecutable en `legacy/`.
 
 🎮 Filosofía de diseño
 
@@ -12,7 +12,7 @@ Estado: v0.8.3 — Barista Balance + informe financiero, disponible como aplicac
 - Dificultad justa: las bebidas avanzadas exigen más habilidad, pero compensan el tiempo invertido. Un error no debería arruinar una partida.
 - Estética cozy: pixel art cálido, personajes animados, cafeterías con personalidad y una interfaz cómoda para escritorio y móvil.
 - Progresión sostenible: llegar a la última sucursal no debería equivaler a terminar todo lo interesante del juego.
-  ✅ Qué incluye la v0.8.3
+  ✅ Qué incluye la v0.8.4
   Gestión del negocio
 - Cinco sucursales: Esquina Aurora, Paseo Central, Jardín Botánico, Distrito Creativo y Skyline Reserve.
 - Clientes con pedidos y paciencia: las esperas excesivas pueden provocar abandonos y afectar la reputación.
@@ -81,6 +81,10 @@ Con el servidor de Vite activo, abre `http://localhost:5173/lab/barista`. Barist
 - El laboratorio no crea `Game`, `SaveManager` ni acceso a `localStorage`: no modifica slots, reputación, economía ni estadísticas de una partida.
 
 La entrada del laboratorio solo se importa cuando `import.meta.env.DEV` es verdadero. El build de producción genera únicamente la entrada normal de la cafetería y no incluye el bundle del laboratorio.
+
+### 🚀 Despliegue estable privado
+
+El flujo de release está documentado en [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). `npm run release:build` valida TypeScript, Vitest, Playwright y el build de producción; genera un artefacto versionado con el commit Git y rechaza mapas de fuente, rutas de desarrollo y archivos del repositorio. `npm run deploy:stable` usa SSH/rsync, conserva releases anteriores y activa `current` mediante un cambio atómico de symlink. La publicación HTTPS se realiza mediante Tailscale Serve; el servidor HTTP local escucha únicamente en `127.0.0.1`.
 
 La versión monolítica original sigue disponible en `cafe_imperio_barista_balance_v082.html` y en `legacy/cafe_imperio_barista_balance_v082.html`.
 

@@ -3,6 +3,7 @@ import { clamp, createBranchState, createFreshState, systemClock, systemRandom }
 import { branches } from '../data/branches';
 import { drinks } from '../data/recipes';
 import { missions, SAVE_FORMAT } from '../data/balance';
+import { buildInfo } from '../config/build';
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -125,5 +126,5 @@ export function normalizeState(raw: unknown, random: RandomSource = systemRandom
 }
 
 export function packageSave(state: GameState, slot: number, exportedAt: string): SaveEnvelope {
-  return { format: SAVE_FORMAT, schemaVersion: 1, gameVersion: '0.8.3', exportedAt, slot: { number: slot, name: `Slot ${slot}` }, state };
+  return { format: SAVE_FORMAT, schemaVersion: 1, gameVersion: buildInfo.version, exportedAt, slot: { number: slot, name: `Slot ${slot}` }, state };
 }

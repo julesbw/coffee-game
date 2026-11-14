@@ -3,6 +3,7 @@ import { createFreshState } from '../../src/core/GameState';
 import type { RandomSource, TimeSource } from '../../src/core/types';
 import { SaveManager } from '../../src/persistence/SaveManager';
 import { normalizeState, packageSave } from '../../src/persistence/SaveValidator';
+import { buildInfo } from '../../src/config/build';
 
 class MemoryStorage {
   private readonly values = new Map<string, string>();
@@ -38,7 +39,10 @@ describe('save compatibility', () => {
   it('imports both envelopes and legacy raw state without silently accepting invalid JSON', () => {
     const state = createFreshState(random, clock);
     const envelope = packageSave(state, 1, new Date(clock.now()).toISOString());
+    expect(envelope.schemaVersion).toBe(1);
+    expect(envelope.gameVersion).toBe(buildInfo.version);
     expect(normalizeState(envelope.state, random, clock).version).toBe(8);
+    expect(() => new SaveManager(new MemoryStorage(), random, clock).parseImport(JSON.stringify({ ...envelope, gameVersion: '0.8.2' }))).not.toThrow();
     expect(() => new SaveManager(new MemoryStorage(), random, clock).parseImport('{"format":"wrong"}')).toThrow();
   });
 

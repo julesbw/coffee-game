@@ -1,6 +1,6 @@
 {
   "name": "cafe-imperio",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "release:build": "bash scripts/build-release.sh",
+    "deploy:stable": "bash scripts/deploy.sh",
+    "rollback:stable": "bash scripts/rollback.sh"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.1",

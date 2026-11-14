@@ -8,6 +8,7 @@ test('starts a new slot and renders the playable café shell', async ({ page }) 
   await expect(page.locator('#slot-screen')).toBeHidden();
   await expect(page.locator('#branch-title')).toHaveText('Esquina Aurora');
   await expect(page.locator('#cash')).toContainText('$320');
+  await expect(page.locator('#build-version')).toContainText('v0.8.4');
   await expect(page.locator('#scene')).toBeVisible();
 });
 
