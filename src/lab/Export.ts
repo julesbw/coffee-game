@@ -28,7 +28,7 @@ export function exportJson(payload: LabExportPayload): string {
 }
 
 export function exportCsv(attempts: readonly LabAttempt[]): string {
-  const header = ['id', 'mode', 'status', 'drink', 'customization', 'seed', 'grade', 'quality', 'accuracy', 'durationMs', 'payout', 'payoutPerSecond', 'startedAt', 'endedAt', 'actions'].join(',');
+  const header = ['id', 'mode', 'status', 'drink', 'customization', 'seed', 'grade', 'quality', 'accuracy', 'needleAccuracies', 'durationMs', 'payout', 'payoutPerSecond', 'startedAt', 'endedAt', 'actions'].join(',');
   const rows = attempts.map(attempt => [
     attempt.id,
     attempt.mode,
@@ -39,6 +39,7 @@ export function exportCsv(attempts: readonly LabAttempt[]): string {
     attempt.grade,
     attempt.quality.toFixed(4),
     attempt.accuracy.toFixed(4),
+    JSON.stringify(attempt.needleAccuracies),
     Math.round(attempt.durationMs),
     attempt.payout.toFixed(2),
     attempt.payoutPerSecond.toFixed(2),

@@ -53,6 +53,26 @@ describe('barista lab engine', () => {
     expect(replay.durationMs).toBe(attempt?.durationMs);
   });
 
+  it('runs and replays both Latte needle phases as separate actions', () => {
+    const lab = new BaristaLabEngine(clock);
+    lab.start(settings(1), 5678, 0);
+    const first = lab.getActiveSession();
+    expect(first?.needlePhases).toHaveLength(2);
+    const firstStop = bestNeedleStop(lab, first?.gaugeCenter ?? 0);
+    expect(lab.stopNeedle(firstStop)).toBeNull();
+    const second = lab.getActiveSession();
+    expect(second?.needleIndex).toBe(1);
+    const secondStop = bestNeedleStop(lab, second?.gaugeCenter ?? 0, firstStop);
+    const attempt = lab.stopNeedle(secondStop);
+
+    expect(attempt?.status).toBe('completed');
+    expect(attempt?.needleAccuracies).toHaveLength(2);
+    expect(attempt?.actions.filter(action => action.type === 'stop-needle')).toHaveLength(2);
+    const replay = lab.replay(attempt!);
+    expect(replay.needleAccuracies).toEqual(attempt?.needleAccuracies);
+    expect(replay.actions).toEqual(attempt?.actions);
+  });
+
   it('keeps automated simulation data separate and does not touch a real Game state', () => {
     const game = new Game(random, clock);
     const before = JSON.stringify(game.getState());
@@ -93,6 +113,7 @@ function signature(attempt: ReturnType<BaristaLabEngine['getManualAttempts']>[nu
     grade: attempt.grade,
     quality: attempt.quality,
     accuracy: attempt.accuracy,
+    needleAccuracies: attempt.needleAccuracies,
     durationMs: attempt.durationMs,
     actions: attempt.actions,
   };

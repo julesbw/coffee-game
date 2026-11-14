@@ -1,4 +1,5 @@
 import type { BrewSession } from '../barista/types';
+import { currentNeedlePhase } from '../barista/RecipeSystem';
 
 export class BrewRenderer {
   private readonly context: CanvasRenderingContext2D;
@@ -26,7 +27,7 @@ export class BrewRenderer {
         const nozzleX = 80 + (session.wobble || 0) * 23; this.rect(nozzleX - 11, 13, 22, 7, '#755441'); this.rect(nozzleX - 7, 20, 14, 6, '#4b342a'); if (session.pouring) { const liquidTop = bottom - cupHeight * (filled + amount) / 100; this.rect(nozzleX - 3, 26, 6, Math.max(3, liquidTop - 26), current.color); this.rect(nozzleX - 2, 28, 2, Math.max(2, liquidTop - 29), '#ffffff45'); } else this.rect(nozzleX - 2, 26, 4, 4, current.color);
       }
     } else { this.rect(70, 15, 20, 4, '#7d5942'); for (let index = 0; index < 3; index += 1) { const steamY = 25 + index * 8 - Math.sin(now / 600 + index) * 4; this.rect(67 + index * 9, steamY, 3, 7, '#ead4b8'); } }
-    this.rect(34, 41, 94, 4, '#664330'); this.rect(34, 41, 6, 158, '#664330'); this.rect(122, 41, 6, 158, '#664330'); this.rect(34, 195, 94, 5, '#664330'); this.rect(42, 49, 5, 138, '#ffffff85'); this.rect(113, 49, 3, 138, '#dfb890aa'); this.text(session.phase === 'pour' ? `VERTIDO ${session.pourIndex + 1}/${session.plan.length}` : 'ACABADO', 80, 219, 9, '#7e5942', 'center');
+    this.rect(34, 41, 94, 4, '#664330'); this.rect(34, 41, 6, 158, '#664330'); this.rect(122, 41, 6, 158, '#664330'); this.rect(34, 195, 94, 5, '#664330'); this.rect(42, 49, 5, 138, '#ffffff85'); this.rect(113, 49, 3, 138, '#dfb890aa'); const needle = currentNeedlePhase(session); this.text(session.phase === 'pour' ? `VERTIDO ${session.pourIndex + 1}/${session.plan.length}` : needle ? `${needle.label.toUpperCase()} ${session.needleIndex + 1}/${session.needlePhases.length}` : 'ACABADO', 80, 219, 9, '#7e5942', 'center');
   }
 
   private rect(x: number, y: number, width: number, height: number, color: string): void { this.context.fillStyle = color; this.context.fillRect(Math.round(x), Math.round(y), Math.round(width), Math.round(height)); }

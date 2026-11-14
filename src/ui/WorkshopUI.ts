@@ -1,4 +1,4 @@
-import { hasPour, customLabel } from '../barista/RecipeSystem';
+import { currentNeedlePhase, hasPour, customLabel } from '../barista/RecipeSystem';
 import { masteryLabel } from '../barista/MasterySystem';
 import { brewIngredients, drinks } from '../data/recipes';
 import { MASTER_THRESHOLD, manualEffortBonus } from '../data/balance';
@@ -35,7 +35,7 @@ export class WorkshopUI {
     this.text('tier-payout', `💰 Bono manual ×${(manualEffortBonus[drink] ?? 1).toFixed(2)}`);
     this.text('combo-badge', `🔥 Racha ${state.combo} · Mejor ${state.bestCombo}`);
     const sound = this.element('sound-toggle'); sound.textContent = state.soundEnabled ? '🔊 Sonido' : '🔇 Sonido'; sound.setAttribute('aria-pressed', String(state.soundEnabled));
-    this.element('steps').innerHTML = (hasPour(drink) ? session.plan : []).map((_, index) => `<span class="step ${index < session.pourIndex ? 'done' : session.phase === 'pour' && index === session.pourIndex ? 'active' : ''}">${index < session.pourIndex ? '✓ ' : ''}Capa ${index + 1}</span>`).join('') + `<span class="step ${session.phase !== 'pour' ? 'active' : ''}">${session.phase === 'pour' ? '' : '✨ '}Acabado</span>`;
+    this.renderSteps(session, drink);
     this.element('pour-part').hidden = session.phase !== 'pour'; this.element('gauge-part').hidden = session.phase === 'pour'; this.element('stop').hidden = session.phase === 'pour';
     if (session.phase === 'pour') this.renderPour(session);
     else this.renderGauge(session);
@@ -55,7 +55,7 @@ export class WorkshopUI {
     if (session.phase === 'finish') this.element('needle').style.left = `${this.game.needlePosition(now)}%`;
     const fill = this.element('stability-fill'); fill.style.width = `${session.stability}%`; fill.style.background = session.stability > 65 ? '#729b74' : session.stability > 38 ? '#d9ac61' : '#c56956';
     this.text('stability-number', `${Math.round(session.stability)}%`);
-    this.text('cup-status', session.phase === 'pour' ? `${Math.min(100, session.totalFill + session.currentPour).toFixed(0)} / 100 ml` : '☕ Lista para el acabado');
+    const needle = currentNeedlePhase(session); this.text('cup-status', session.phase === 'pour' ? `${Math.min(100, session.totalFill + session.currentPour).toFixed(0)} / 100 ml` : needle ? `🎯 ${needle.label} · ${session.needleIndex + 1}/${session.needlePhases.length}` : '☕ Lista para el acabado');
     this.brewRenderer.render(session, now);
   }
 
@@ -97,13 +97,24 @@ export class WorkshopUI {
   }
 
   private renderGauge(session: NonNullable<ReturnType<Game['getManual']>>): void {
-    this.text('gauge-instruction', session.order.drink < 2 ? `🎯 ${this.drinkName(session.order.drink)}: solo aguja. Detén la aguja en la zona amarilla.` : '✨ Acabado final: detén la aguja en la zona perfecta');
+    const phase = currentNeedlePhase(session); const label = phase?.label ?? 'Aguja'; const progress = `${session.needleIndex + 1}/${session.needlePhases.length}`;
+    this.text('gauge-instruction', `🎯 ${label} (${progress})`);
+    this.text('gauge-help', `${phase?.instruction ?? 'Detén la aguja en la zona amarilla.'} Detén la aguja en la zona amarilla para un acabado preciso.`);
     const center = session.gaugeCenter; const span = session.gaugeSpan; this.element('good-zone').setAttribute('style', `left:${center - span}%;width:${span * 2}%`); this.element('sweet-zone').setAttribute('style', `left:${center - span * .32}%;width:${span * .64}%`); this.element('needle').style.left = `${this.game.needlePosition(performance.now())}%`;
   }
 
   private renderDesk(session: NonNullable<ReturnType<Game['getManual']>>): void {
     const state = this.game.getState(); const branch = state.branches[state.selected];
-    this.text('desk-current', `${this.drinkIcon(session.order.drink)} ${this.drinkName(session.order.drink)} · #${session.order.id}`); this.text('desk-custom', `${customLabel(session.order.custom)} · ${session.phase === 'pour' ? `Capa ${session.pourIndex + 1}/${session.plan.length}` : 'Acabado final'}`); this.text('desk-time', `${Math.max(0, Math.ceil(session.timer))}s`); this.text('desk-waiting', `${branch?.queue.length ?? 0} en fila`); this.element('desk-orders').innerHTML = branch?.queue.length ? branch.queue.slice(0, 4).map(order => `<div class="desk-order ${order.patience / order.maxPatience < .33 ? 'danger' : ''}"><strong>${this.drinkIcon(order.drink)} ${this.drinkName(order.drink)}</strong><small>${Math.ceil(order.patience)}s restantes${order.custom !== 'normal' ? ` · ${customLabel(order.custom)}` : ''}</small></div>`).join('') : '<small>¡No hay pedidos esperando!</small>';
+    const needle = currentNeedlePhase(session); const stage = session.phase === 'pour' ? `Capa ${session.pourIndex + 1}/${session.plan.length}` : needle ? `${needle.label} · ${session.needleIndex + 1}/${session.needlePhases.length}` : 'Acabado';
+    this.text('desk-current', `${this.drinkIcon(session.order.drink)} ${this.drinkName(session.order.drink)} · #${session.order.id}`); this.text('desk-custom', `${customLabel(session.order.custom)} · ${stage}`); this.text('desk-time', `${Math.max(0, Math.ceil(session.timer))}s`); this.text('desk-waiting', `${branch?.queue.length ?? 0} en fila`); this.element('desk-orders').innerHTML = branch?.queue.length ? branch.queue.slice(0, 4).map(order => `<div class="desk-order ${order.patience / order.maxPatience < .33 ? 'danger' : ''}"><strong>${this.drinkIcon(order.drink)} ${this.drinkName(order.drink)}</strong><small>${Math.ceil(order.patience)}s restantes${order.custom !== 'normal' ? ` · ${customLabel(order.custom)}` : ''}</small></div>`).join('') : '<small>¡No hay pedidos esperando!</small>';
+  }
+
+  private renderSteps(session: NonNullable<ReturnType<Game['getManual']>>, drink: number): void {
+    const pourSteps = hasPour(drink)
+      ? `<span class="step step-summary ${session.phase === 'pour' ? 'active' : 'done'}">🫗 Vertido (${session.plan.length} capas)</span>${session.plan.map((_, index) => `<span class="step ${index < session.pourIndex ? 'done' : session.phase === 'pour' && index === session.pourIndex ? 'active' : ''}">${index < session.pourIndex ? '✓ ' : ''}Capa ${index + 1}</span>`).join('')}`
+      : '';
+    const needleSteps = session.needlePhases.map((phase, index) => `<span class="step ${index < session.needleIndex ? 'done' : session.phase === 'finish' && index === session.needleIndex ? 'active' : ''}">${index < session.needleIndex ? '✓ ' : session.phase === 'finish' && index === session.needleIndex ? '🎯 ' : ''}${phase.label} (${index + 1}/${session.needlePhases.length})</span>`).join('');
+    this.element('steps').innerHTML = pourSteps + needleSteps;
   }
 
   private drinkName(index: number): string { return drinks[index]?.name ?? 'Bebida'; }

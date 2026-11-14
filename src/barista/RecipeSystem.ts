@@ -1,6 +1,6 @@
 import { brewIngredients, drinks, pourRecipes } from '../data/recipes';
 import type { DrinkCustomization } from '../core/types';
-import type { BrewSession, PourStep } from './types';
+import type { BrewSession, NeedlePhase, PourStep } from './types';
 
 export function hasPour(drink: number): boolean {
   return drink >= 2;
@@ -38,6 +38,37 @@ export function limitPourLayers(plan: PourStep[], layerCount: number | null): Po
   const last = limited[limited.length - 1];
   if (last) last.amount += omittedAmount;
   return limited;
+}
+
+export function makeNeedlePlan(drink: number): NeedlePhase[] {
+  const phaseSets: NeedlePhase[][] = [
+    [{ id: 'extraction', label: 'Extracción', instruction: 'Detén la aguja para una extracción precisa.' }],
+    [
+      { id: 'extraction', label: 'Extracción', instruction: 'Detén la aguja para una extracción precisa.' },
+      { id: 'texturing', label: 'Texturizado de leche', instruction: 'Ajusta la temperatura y textura de la leche.' },
+    ],
+    [
+      { id: 'extraction', label: 'Extracción', instruction: 'Detén la aguja para una extracción precisa.' },
+      { id: 'texturing', label: 'Texturizado de leche', instruction: 'Ajusta la temperatura y textura de la leche.' },
+    ],
+    [
+      { id: 'chocolate', label: 'Integración de chocolate', instruction: 'Mezcla el chocolate con precisión.' },
+      { id: 'texturing', label: 'Texturizado de leche', instruction: 'Ajusta la temperatura y textura de la leche.' },
+    ],
+    [
+      { id: 'infusion', label: 'Infusión en frío', instruction: 'Controla el punto de extracción en frío.' },
+      { id: 'dilution', label: 'Equilibrio de dilución', instruction: 'Afina la proporción de agua y café.' },
+    ],
+    [
+      { id: 'whisking', label: 'Batido de matcha', instruction: 'Integra el matcha sin grumos.' },
+      { id: 'balance', label: 'Equilibrio final', instruction: 'Ajusta el balance final de la bebida.' },
+    ],
+  ];
+  return (phaseSets[drink] ?? phaseSets[0] ?? []).map(phase => ({ ...phase }));
+}
+
+export function currentNeedlePhase(session: BrewSession | null): NeedlePhase | null {
+  return session?.phase === 'finish' ? session.needlePhases[session.needleIndex] ?? null : null;
 }
 
 export function currentPour(session: BrewSession | null): PourStep | null {

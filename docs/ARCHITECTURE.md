@@ -73,7 +73,7 @@ These modules are state-oriented and deterministic when supplied with a determin
 - `GradingSystem.ts` for the original quality thresholds.
 - `MasterySystem.ts` for history and display labels.
 
-The six existing tiers remain unchanged: Espresso and Latte use the needle; Cappuccino, Mocha, Cold Brew, and Matcha Latte use their original layer plans followed by the needle.
+The six existing tiers remain unchanged: Espresso uses one extraction needle phase; Latte uses extraction followed by milk texturing; Cappuccino, Mocha, Cold Brew, and Matcha Latte use their original layer plans followed by two recipe-specific needle phases. Needle targets are initialized independently from the injected random source and clock. For multi-phase drinks, needle quality contributions are averaged rather than summed, preserving the original per-finish balance while recording each phase for Lab analysis.
 
 ### Rendering and UI
 

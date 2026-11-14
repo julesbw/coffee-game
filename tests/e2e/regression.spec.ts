@@ -67,6 +67,46 @@ test('supports hiring, dismissal confirmation, and multi-layer workshop input', 
   await expect(page.locator('#feedback')).toContainText('Pausa');
 });
 
+test('requires both Latte needle phases and isolates Space input across workshop modes', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'mobile', 'Desktop focus mode is only available on desktop layouts.');
+  await startNew(page);
+  await page.evaluate(() => {
+    const debug = (window as any).__cafeDebug;
+    const state = debug.game.getState();
+    state.manualCount = 3;
+    state.branches[0].queue.length = 0;
+    state.branches[0].queue.push({ id: state.id++, drink: 1, patience: 30, maxPatience: 30, wish: null, custom: 'normal' });
+    const session = debug.game.beginManual();
+    if (!session) throw new Error('Manual session was not created.');
+    session.gaugeCenter = 0;
+    session.gaugeSpan = 15;
+    session.gaugeSpeed = 1;
+    session.phaseAt = performance.now();
+    debug.ui.render();
+  });
+
+  await expect(page.locator('#gauge-instruction')).toContainText('Extracción (1/2)');
+  await expect(page.locator('#steps')).toContainText('Extracción (1/2)');
+  await expect(page.locator('body')).toHaveClass(/desktop-focus/);
+
+  await page.keyboard.press('F');
+  await expect(page.locator('body')).not.toHaveClass(/desktop-focus/);
+  await page.keyboard.down('Space');
+  await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true, cancelable: true })));
+  await expect(page.locator('#gauge-instruction')).toContainText('Texturizado de leche (2/2)');
+  const middle = await page.evaluate(() => {
+    const session = (window as any).__cafeDebug.game.getManual();
+    return { needleIndex: session?.needleIndex ?? -1, stationVisible: !(document.getElementById('station') as HTMLElement).hidden };
+  });
+  expect(middle).toEqual({ needleIndex: 1, stationVisible: true });
+  await page.keyboard.up('Space');
+
+  await page.keyboard.press('F');
+  await expect(page.locator('body')).toHaveClass(/desktop-focus/);
+  await page.keyboard.press('Space');
+  await expect(page.locator('#station')).toBeHidden();
+});
+
 test('renders a usable needle target after an advanced recipe pour', async ({ page }) => {
   await startNew(page);
   await page.evaluate(() => {

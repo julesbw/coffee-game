@@ -141,7 +141,10 @@ export class BaristaLabEngine {
     this.record(active, 'stop-needle', now);
     active.minigame.stopNeedle(now);
     const result = active.minigame.finish(0);
-    if (!result) return null;
+    if (!result) {
+      this.notify();
+      return null;
+    }
     return this.finalize(active, now, result, 'completed');
   }
 
@@ -155,6 +158,7 @@ export class BaristaLabEngine {
   public replay(attempt: LabAttempt): LabAttempt {
     this.cancel();
     const active = this.createActive('replay', attempt.settings, attempt.seed, 0, attempt.simulation, attempt.id);
+    active.actions = attempt.actions.map(action => ({ ...action }));
     for (const action of attempt.actions) {
       const timedOut = this.advance(active, Math.max(active.lastAt, action.at));
       if (timedOut) return timedOut;
@@ -242,7 +246,10 @@ export class BaristaLabEngine {
         return null;
       case 'stop-needle':
         active.minigame.stopNeedle(action.at);
-        return this.finalize(active, action.at, active.minigame.finish(0), 'completed');
+        {
+          const result = active.minigame.finish(0);
+          return result ? this.finalize(active, action.at, result, 'completed') : null;
+        }
     }
   }
 
@@ -292,15 +299,20 @@ export class BaristaLabEngine {
       }
     }
 
-    const session = active.minigame.getSession();
+    let session = active.minigame.getSession();
     if (!session || session.phase !== 'finish') return this.finalize(active, now, null, 'cancelled');
-    const stopAt = this.findNeedleStop(active, now, accuracy, profile, random);
-    const timedOut = this.advance(active, stopAt);
-    if (timedOut) return timedOut;
-    active.minigame.stopNeedle(stopAt);
-    this.record(active, 'stop-needle', stopAt);
-    const result = active.minigame.finish(0);
-    return this.finalize(active, stopAt, result, 'completed');
+    while (session?.phase === 'finish') {
+      now += profile.reactionMs;
+      const stopAt = this.findNeedleStop(active, now, accuracy, profile, random);
+      const timedOut = this.advance(active, stopAt);
+      if (timedOut) return timedOut;
+      active.minigame.stopNeedle(stopAt);
+      this.record(active, 'stop-needle', stopAt);
+      const result = active.minigame.finish(0);
+      if (result) return this.finalize(active, stopAt, result, 'completed');
+      session = active.minigame.getSession();
+    }
+    return this.finalize(active, now, null, 'cancelled');
   }
 
   private findNeedleStop(active: ActiveLabAttempt, now: number, accuracy: number, profile: SkillProfile, random: ReturnType<typeof randomFromSeed>): number {
@@ -345,6 +357,7 @@ export class BaristaLabEngine {
       quality,
       accuracy,
       perfect: result?.perfect ?? false,
+      needleAccuracies: result?.needleAccuracies ?? session?.needleAccuracies.slice() ?? [],
       payout,
       payoutPerSecond: durationMs > 0 ? payout / (durationMs / 1000) : 0,
       actions: active.actions.map(action => ({ ...action })),

@@ -1,4 +1,4 @@
-import { customLabel, hasPour, makePourPlan } from '../barista/RecipeSystem';
+import { currentNeedlePhase, customLabel, hasPour, makeNeedlePlan, makePourPlan } from '../barista/RecipeSystem';
 import { drinks, brewIngredients } from '../data/recipes';
 import { BrewRenderer } from '../rendering/BrewRenderer';
 import { exportCsv, exportJson, makeExportPayload } from './Export';
@@ -72,7 +72,7 @@ export class BaristaLabUI {
       if (result) this.feedback = result.message;
       this.render();
     });
-    this.element('lab-stop').addEventListener('click', () => this.stopNeedle());
+    this.element('lab-stop').addEventListener('click', event => { if ((event as MouseEvent).detail > 1) return; this.stopNeedle(); });
     this.element('lab-cancel').addEventListener('click', () => { this.engine.cancel(); this.feedback = 'Attempt cancelled. No result was recorded.'; this.render(); });
     this.element('lab-history').addEventListener('click', event => this.replayFromHistory(event));
     this.document.addEventListener('keydown', event => this.keyDown(event));
@@ -139,10 +139,7 @@ export class BaristaLabUI {
       if (session.phase === 'pour') {
         const result = this.engine.beginPour();
         if (result) this.feedback = result.message;
-      } else {
-        this.spacePourHeld = false;
-        this.stopNeedle();
-      }
+      } else this.stopNeedle();
       this.render();
       return;
     }
@@ -199,7 +196,7 @@ export class BaristaLabUI {
     if (session.phase === 'finish') this.element('lab-needle').style.left = `${this.engine.needlePosition(now)}%`;
     const stability = this.element('lab-stability-fill'); stability.style.width = `${session.stability}%`; stability.style.background = session.stability > 65 ? '#729b74' : session.stability > 38 ? '#d9ac61' : '#c56956';
     this.text('lab-stability-number', `${Math.round(session.stability)}%`);
-    this.text('lab-cup-status', session.phase === 'pour' ? `${Math.min(100, session.totalFill + session.currentPour).toFixed(0)} / 100 ml` : '☕ Ready for finish');
+    const needle = currentNeedlePhase(session); this.text('lab-cup-status', session.phase === 'pour' ? `${Math.min(100, session.totalFill + session.currentPour).toFixed(0)} / 100 ml` : needle ? `🎯 ${needle.label} · ${session.needleIndex + 1}/${session.needlePhases.length}` : '☕ Ready for finish');
     this.text('lab-clock', `${Math.max(0, Math.ceil(session.timer))}s`);
     this.brewRenderer.render(session, now);
   }
@@ -231,7 +228,9 @@ export class BaristaLabUI {
     this.text('lab-mode', 'Manual player attempt');
     this.text('lab-seed-readout', `Seed ${this.engine.getActiveSeed() ?? '—'}`);
     this.text('lab-tuning-readout', `Band ×${settings.tuning.bandMultiplier.toFixed(2)} · Drift ×${settings.tuning.driftMultiplier.toFixed(2)} · Penalty ×${settings.tuning.penaltyMultiplier.toFixed(2)}`);
-    this.element('lab-steps').innerHTML = session.plan.map((step, index) => `<span class="lab-step ${index < session.pourIndex ? 'done' : session.phase === 'pour' && index === session.pourIndex ? 'active' : ''}">${index < session.pourIndex ? '✓ ' : ''}Layer ${index + 1} · ${step.name}</span>`).join('') + (session.phase === 'finish' ? '<span class="lab-step active">✨ Finish</span>' : '');
+    const pourSteps = hasPour(session.order.drink) ? `<span class="lab-step lab-step-summary ${session.phase === 'pour' ? 'active' : 'done'}">🫗 Pouring (${session.plan.length} layers)</span>${session.plan.map((step, index) => `<span class="lab-step ${index < session.pourIndex ? 'done' : session.phase === 'pour' && index === session.pourIndex ? 'active' : ''}">${index < session.pourIndex ? '✓ ' : ''}Layer ${index + 1} · ${step.name}</span>`).join('')}` : '';
+    const needleSteps = session.needlePhases.map((phase, index) => `<span class="lab-step ${index < session.needleIndex ? 'done' : session.phase === 'finish' && index === session.needleIndex ? 'active' : ''}">${index < session.needleIndex ? '✓ ' : session.phase === 'finish' && index === session.needleIndex ? '🎯 ' : ''}${phase.label} (${index + 1}/${session.needlePhases.length})</span>`).join('');
+    this.element('lab-steps').innerHTML = pourSteps + needleSteps;
     if (session.phase === 'pour') this.renderPour(session);
     else this.renderGauge(session);
     this.text('lab-feedback', session.message || this.feedback);
@@ -250,12 +249,13 @@ export class BaristaLabUI {
     pourButton.disabled = !session.bottle;
     pourButton.classList.toggle('pouring', session.pouring || this.pointerPourHeld || this.spacePourHeld);
     (this.element('lab-quick-prep') as HTMLButtonElement).hidden = session.pourIndex !== 0;
-    this.text('lab-pour-tip', session.order.drink >= 2 ? 'Use pauses to recover stability. The target and penalty are controlled above.' : 'This recipe uses only the final needle stage.');
+    this.text('lab-pour-tip', session.order.drink >= 2 ? 'Use pauses to recover stability. The target and penalty are controlled above.' : 'This recipe uses preset layers followed by its configured needle phases.');
   }
 
   private renderGauge(session: NonNullable<ReturnType<BaristaLabEngine['getActiveSession']>>): void {
     const center = session.gaugeCenter; const span = session.gaugeSpan;
-    this.text('lab-gauge-instruction', `${drinks[session.order.drink]?.name ?? 'Drink'} · final needle`);
+    const phase = currentNeedlePhase(session); this.text('lab-gauge-instruction', `${phase?.label ?? drinks[session.order.drink]?.name ?? 'Drink'} · ${session.needleIndex + 1}/${session.needlePhases.length}`);
+    this.text('lab-gauge-help', `${phase?.instruction ?? 'Stop the needle in the target zone.'} Stop the needle in the yellow zone.`);
     this.element('lab-good-zone').setAttribute('style', `left:${center - span}%;width:${span * 2}%`);
     this.element('lab-sweet-zone').setAttribute('style', `left:${center - span * .32}%;width:${span * .64}%`);
   }
@@ -266,11 +266,11 @@ export class BaristaLabUI {
     const stats = this.engine.getManualStats(drink);
     this.renderStats('manual', stats);
     this.text('lab-manual-label', `${manual.length} saved for ${drinks[drink]?.name ?? 'drink'}`);
-    this.element('lab-history').innerHTML = manual.length ? manual.slice().reverse().map(attempt => this.historyRow(attempt)).join('') : '<tr><td colspan="7" class="lab-muted">No manual attempts for this recipe yet.</td></tr>';
+    this.element('lab-history').innerHTML = manual.length ? manual.slice().reverse().map(attempt => this.historyRow(attempt)).join('') : '<tr><td colspan="8" class="lab-muted">No manual attempts for this recipe yet.</td></tr>';
     const simulations = this.engine.getLatestSimulationBatch();
     const simulationStats = this.engine.getSimulationStats();
     this.renderStats('sim', simulationStats);
-    this.element('lab-sim-history').innerHTML = simulations.length ? simulations.slice().reverse().slice(0, 20).map(attempt => `<tr><td class="lab-grade">${this.gradeLabel(attempt.grade)}</td><td>${attempt.quality.toFixed(2)}</td><td>${(attempt.accuracy * 100).toFixed(0)}%</td><td>${(attempt.durationMs / 1000).toFixed(2)}s</td><td>${this.money(attempt.payout)}</td><td>${attempt.seed}</td></tr>`).join('') : '<tr><td colspan="6" class="lab-muted">Run a batch to populate automated results.</td></tr>';
+    this.element('lab-sim-history').innerHTML = simulations.length ? simulations.slice().reverse().slice(0, 20).map(attempt => `<tr><td class="lab-grade">${this.gradeLabel(attempt.grade)}</td><td>${attempt.quality.toFixed(2)}</td><td>${(attempt.accuracy * 100).toFixed(0)}%</td><td>${attempt.needleAccuracies.map(value => `${(value * 100).toFixed(0)}%`).join(' / ') || '—'}</td><td>${(attempt.durationMs / 1000).toFixed(2)}s</td><td>${this.money(attempt.payout)}</td><td>${attempt.seed}</td></tr>`).join('') : '<tr><td colspan="7" class="lab-muted">Run a batch to populate automated results.</td></tr>';
   }
 
   private renderStats(prefix: 'manual' | 'sim', stats: ReturnType<BaristaLabEngine['getManualStats']>): void {
@@ -283,11 +283,11 @@ export class BaristaLabUI {
 
   private historyRow(attempt: LabAttempt): string {
     const replay = attempt.status === 'timeout' || attempt.grade <= 1;
-    return `<tr><td class="lab-grade">${this.gradeLabel(attempt.grade)}</td><td>${attempt.quality.toFixed(2)}</td><td>${(attempt.accuracy * 100).toFixed(0)}%</td><td>${(attempt.durationMs / 1000).toFixed(2)}s</td><td>${this.money(attempt.payout)}</td><td>${attempt.seed}</td><td>${replay ? `<button type="button" class="lab-replay" data-replay="${attempt.id}">Replay</button>` : ''}</td></tr>`;
+    return `<tr><td class="lab-grade">${this.gradeLabel(attempt.grade)}</td><td>${attempt.quality.toFixed(2)}</td><td>${(attempt.accuracy * 100).toFixed(0)}%</td><td>${attempt.needleAccuracies.map(value => `${(value * 100).toFixed(0)}%`).join(' / ') || '—'}</td><td>${(attempt.durationMs / 1000).toFixed(2)}s</td><td>${this.money(attempt.payout)}</td><td>${attempt.seed}</td><td>${replay ? `<button type="button" class="lab-replay" data-replay="${attempt.id}">Replay</button>` : ''}</td></tr>`;
   }
 
   private populateDrinks(): void {
-    this.element('lab-drink').innerHTML = drinks.map((drink, index) => `<option value="${index}">${drink.icon} ${drink.name} · ${hasPour(index) ? `${drink.steps.length} layers + needle` : 'needle only'}</option>`).join('');
+    this.element('lab-drink').innerHTML = drinks.map((drink, index) => `<option value="${index}">${drink.icon} ${drink.name} · ${hasPour(index) ? `${drink.steps.length} layers + ${makeNeedlePlan(index).length} needles` : `${makeNeedlePlan(index).length} needle ${makeNeedlePlan(index).length === 1 ? 'phase' : 'phases'}`}</option>`).join('');
   }
 
   private updateLayerOptions(): void {

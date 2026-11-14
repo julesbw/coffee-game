@@ -2,7 +2,7 @@ import type { CustomerOrder, RandomSource, TimeSource } from '../core/types';
 import { clamp, randomBetween, systemRandom } from '../core/GameState';
 import { brewConfig, MASTER_THRESHOLD } from '../data/balance';
 import { drinks } from '../data/recipes';
-import { hasPour, limitPourLayers, makePourPlan, currentPour } from './RecipeSystem';
+import { currentNeedlePhase, hasPour, limitPourLayers, makeNeedlePlan, makePourPlan, currentPour } from './RecipeSystem';
 import { brewGrade } from './GradingSystem';
 import { beginPour, configFor, endPour, quickPrep, updatePourFrame } from './PourEngine';
 import { needlePosition, prepareNeedle, stopNeedle } from './NeedleEngine';
@@ -26,6 +26,7 @@ export class BaristaMinigame {
     const resolvedTuning = mergeBaristaTuning(this.defaultTuning, tuning);
     const plan = hasPour(order.drink) ? limitPourLayers(makePourPlan(order.drink, order.custom), resolvedTuning.layerCount) : [];
     const needleOnly = !hasPour(order.drink);
+    const needlePhases = makeNeedlePlan(order.drink);
     const firstCapp = order.drink === 2 && (pourAttempts[2] ?? 0) === 0;
     const presetLayers = needleOnly ? makePourPlan(order.drink, order.custom).map(step => ({ ...step })) : [];
     this.session = {
@@ -34,6 +35,10 @@ export class BaristaMinigame {
       phase: needleOnly ? 'finish' : 'pour',
       plan,
       pourIndex: 0,
+      needlePhases,
+      needleIndex: 0,
+      needleAccuracies: [],
+      needleQualityTotal: 0,
       currentPour: 0,
       totalFill: needleOnly ? 100 : 0,
       layers: presetLayers,
@@ -49,7 +54,7 @@ export class BaristaMinigame {
       wrong: 0,
       introPour: firstCapp,
       timer: Math.min(order.patience, resolvedTuning.timeLimit ?? Math.max(30, plan.length * 9 + 14)),
-      message: needleOnly ? '🎯 Solo aguja: detén la extracción en la zona dorada.' : firstCapp ? '🌱 Primer vertido: banda ampliada para aprender. Selecciona Espresso.' : 'Selecciona la primera botella.',
+      message: needleOnly ? this.needleMessage(needlePhases[0], 0, needlePhases.length) : firstCapp ? '🌱 Primer vertido: banda ampliada para aprender. Selecciona Espresso.' : 'Selecciona la primera botella.',
       lastPourFrame: now,
       quickUsed: false,
       hintReveal: false,
@@ -71,6 +76,7 @@ export class BaristaMinigame {
     updatePourFrame(this.session, now);
     if (before !== this.session.phase && this.session.phase === 'finish' && !this.session.gaugeSpan) {
       prepareNeedle(this.session, this.random, now);
+      this.session.message = this.needleMessage(currentNeedlePhase(this.session));
     }
     if (before !== this.session.phase) return { message: this.session.message };
     return null;
@@ -100,7 +106,10 @@ export class BaristaMinigame {
   public endPour(now: number, skipUpdate = false): BrewActionResult {
     const session = this.requireSession();
     const action = endPour(session, now, skipUpdate);
-    if (session.phase === 'finish' && !session.gaugeSpan) prepareNeedle(session, this.random, now);
+    if (session.phase === 'finish' && !session.gaugeSpan) {
+      prepareNeedle(session, this.random, now);
+      session.message = this.needleMessage(currentNeedlePhase(session));
+    }
     return action;
   }
 
@@ -119,13 +128,15 @@ export class BaristaMinigame {
   public finish(currentCombo: number): BrewResult | null {
     const session = this.session;
     if (!session) return null;
-    const quality = clamp(session.quality, .45, 1.6);
-    const perfect = !session.quickUsed && session.wrong === 0 && session.perfectPhases === session.plan.length + 1 && session.timer > 0;
+    if (session.needleIndex < session.needlePhases.length) return null;
+    const averagedNeedleQuality = session.needlePhases.length ? session.needleQualityTotal / session.needlePhases.length : 0;
+    const quality = clamp(session.quality - session.needleQualityTotal + averagedNeedleQuality, .45, 1.6);
+    const perfect = !session.quickUsed && session.wrong === 0 && session.perfectPhases === session.plan.length + session.needlePhases.length && session.timer > 0;
     const grade = brewGrade(quality, perfect, session.wrong);
     const masteryGain = quality >= 1.17 && session.wrong === 0;
     const combo = perfect ? currentCombo + 1 : masteryGain ? Math.max(1, currentCombo) : 0;
     const accuracy = session.accuracySamples ? session.accuracyTotal / session.accuracySamples : 0;
-    const result: BrewResult = { order: session.order, branch: session.branch, quality, perfect, grade, masteryGain, combo, bestCombo: Math.max(currentCombo, combo), accuracy };
+    const result: BrewResult = { order: session.order, branch: session.branch, quality, perfect, grade, masteryGain, combo, bestCombo: Math.max(currentCombo, combo), accuracy, needleAccuracies: [...session.needleAccuracies] };
     this.session = null;
     return result;
   }
@@ -147,6 +158,10 @@ export class BaristaMinigame {
   private requireSession(): BrewSession {
     if (!this.session) throw new Error('No hay un pedido manual en curso.');
     return this.session;
+  }
+
+  private needleMessage(phase: BrewSession['needlePhases'][number] | null | undefined, index = this.session?.needleIndex ?? 0, total = this.session?.needlePhases.length ?? 1): string {
+    return phase ? `🎯 ${phase.label} (${index + 1}/${total}): ${phase.instruction}` : '🎯 Aguja lista.';
   }
 
   public static masteryThreshold(): number {

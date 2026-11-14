@@ -16,12 +16,22 @@ export interface PourStep {
   color: string;
 }
 
+export interface NeedlePhase {
+  id: string;
+  label: string;
+  instruction: string;
+}
+
 export interface BrewSession {
   order: CustomerOrder;
   branch: number;
   phase: BaristaPhase;
   plan: PourStep[];
   pourIndex: number;
+  needlePhases: NeedlePhase[];
+  needleIndex: number;
+  needleAccuracies: number[];
+  needleQualityTotal: number;
   currentPour: number;
   totalFill: number;
   layers: PourStep[];
@@ -65,4 +75,5 @@ export interface BrewResult {
   combo: number;
   bestCombo: number;
   accuracy: number;
+  needleAccuracies: number[];
 }

@@ -25,12 +25,12 @@ Estado: v0.8.3 — Barista Balance + informe financiero, disponible como aplicac
 - Eventos temporales, misiones, progreso fuera de línea y cafetería animada en Canvas 2D.
   Preparación manual: The Barista Update
   Bebida Mecánica principal
-  ☕ Espresso Aguja de precisión
-  🥛 Latte Aguja de precisión
-  🍂 Cappuccino 3 vertidos sencillos + aguja
-  🍫 Mocha 3 vertidos con menor margen + aguja
-  🧊 Cold Brew 4 capas en la configuración actual + aguja
-  🍵 Matcha Latte Vertidos más exigentes + aguja
+  ☕ Espresso Una fase de aguja: extracción
+  🥛 Latte Dos fases de aguja: extracción + texturizado de leche
+  🍂 Cappuccino 3 vertidos sencillos + extracción + texturizado
+  🍫 Mocha 3 vertidos con menor margen + chocolate + texturizado
+  🧊 Cold Brew 4 capas en la configuración actual + infusión + dilución
+  🍵 Matcha Latte Vertidos más exigentes + batido + equilibrio final
 
 En bebidas avanzadas eliges la botella, mantienes presionado para verter y sueltas cerca de la marca objetivo. La estabilidad, el tiempo y el error influyen en la calidad. También existen personalizaciones como doble espresso o sin espuma, rachas de preparación y maestría por receta. El primer Cappuccino ofrece una introducción más indulgente. Las primeras tres entregas manuales funcionan como tutorial.
 
@@ -76,6 +76,7 @@ Con el servidor de Vite activo, abre `http://localhost:5173/lab/barista`. Barist
 - Los intentos manuales conservan las últimas diez pruebas por receta con grado, calidad, precisión, duración y payout simulado.
 - Las simulaciones se muestran en un bloque separado y se identifican como datos de agentes automatizados; no representan dificultad humana.
 - Cada intento guarda semilla, configuración inicial, timestamps, frames relevantes y acciones ordenadas para reproducirlo.
+- Las bebidas de dos fases guardan la precisión de cada parada de aguja por separado; la calidad final promedia esas contribuciones para conservar el balance de producción.
 - Los resultados se pueden exportar como JSON o CSV.
 - El laboratorio no crea `Game`, `SaveManager` ni acceso a `localStorage`: no modifica slots, reputación, economía ni estadísticas de una partida.
 

@@ -44,6 +44,7 @@ export interface LabAttempt {
   quality: number;
   accuracy: number;
   perfect: boolean;
+  needleAccuracies: number[];
   payout: number;
   payoutPerSecond: number;
   actions: LabAction[];

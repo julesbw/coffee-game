@@ -73,7 +73,7 @@ export const LAB_TEMPLATE = `
           <div class="lab-work-controls">
             <div id="lab-stage-empty" class="lab-empty-stage"><strong>Ready for a controlled experiment.</strong><p>Choose any recipe, including locked recipes, then start an attempt. Nothing here is written to the café saves.</p></div>
             <div id="lab-pour-part" class="lab-part" hidden><b id="lab-pour-instruction">Choose the next bottle</b><p class="lab-help" id="lab-pour-caption">Use the same layer controls as production.</p><div class="lab-bottle-list" id="lab-bottle-list"></div><div class="lab-action-row"><button type="button" class="lab-button lab-pour-button" id="lab-pour-hold">🫗 Hold to pour <small>or hold SPACE</small></button><button type="button" class="lab-button lab-button-quiet" id="lab-quick-prep">⚡ Quick prep <kbd>Q</kbd></button></div><p class="lab-note" id="lab-pour-tip">Release near the golden target.</p></div>
-            <div id="lab-gauge-part" class="lab-part" hidden><b id="lab-gauge-instruction">Final needle</b><p class="lab-help">Stop the needle in the yellow zone using SPACE, ENTER, or the button.</p><div class="lab-gauge"><div class="lab-good-zone" id="lab-good-zone"></div><div class="lab-sweet-zone" id="lab-sweet-zone"></div><div class="lab-needle" id="lab-needle"></div></div><div class="lab-gauge-labels"><span>Early</span><span>🟨 Perfect · 🟩 Good</span><span>Late</span></div></div>
+            <div id="lab-gauge-part" class="lab-part" hidden><b id="lab-gauge-instruction">Final needle</b><p class="lab-help" id="lab-gauge-help">Stop the needle in the yellow zone using SPACE, ENTER, or the button.</p><div class="lab-gauge"><div class="lab-good-zone" id="lab-good-zone"></div><div class="lab-sweet-zone" id="lab-sweet-zone"></div><div class="lab-needle" id="lab-needle"></div></div><div class="lab-gauge-labels"><span>Early</span><span>🟨 Perfect · 🟩 Good</span><span>Late</span></div></div>
             <div class="lab-action-row lab-bottom-actions"><button type="button" class="lab-button lab-button-primary" id="lab-stop" hidden>✨ Stop needle <kbd>SPACE</kbd></button><button type="button" class="lab-button lab-button-quiet" id="lab-cancel">↩ Cancel attempt <kbd>ESC</kbd></button></div>
             <p class="lab-feedback" id="lab-feedback" role="status" aria-live="polite">Choose a drink to begin.</p>
           </div>
@@ -86,13 +86,13 @@ export const LAB_TEMPLATE = `
         <div class="lab-section-heading"><div><p class="lab-overline">MANUAL RESULTS</p><h2>Player attempts</h2></div><span class="lab-chip" id="lab-manual-label">0 saved</span></div>
         <div class="lab-stat-grid"><div><small>Attempts</small><b id="lab-manual-total">0</b></div><div><small>Avg quality</small><b id="lab-manual-quality">—</b></div><div><small>Avg time</small><b id="lab-manual-time">—</b></div><div><small>Payout / sec</small><b id="lab-manual-payout">—</b></div></div>
         <p class="lab-grade-line" id="lab-manual-grades">G0: 0 · G1: 0 · G2: 0 · G3: 0 · G4: 0</p>
-        <div class="lab-table-wrap"><table><thead><tr><th>Grade</th><th>Quality</th><th>Accuracy</th><th>Time</th><th>Payout</th><th>Seed</th><th></th></tr></thead><tbody id="lab-history"></tbody></table></div>
+        <div class="lab-table-wrap"><table><thead><tr><th>Grade</th><th>Quality</th><th>Accuracy</th><th>Needle phases</th><th>Time</th><th>Payout</th><th>Seed</th><th></th></tr></thead><tbody id="lab-history"></tbody></table></div>
 
         <div class="lab-divider"></div>
         <div class="lab-section-heading"><div><p class="lab-overline">AUTOMATED RESULTS</p><h2>Simulation batch</h2></div><span class="lab-chip lab-chip-muted">AGENT DATA</span></div>
         <div class="lab-stat-grid"><div><small>Attempts</small><b id="lab-sim-total">0</b></div><div><small>Avg quality</small><b id="lab-sim-quality">—</b></div><div><small>Avg time</small><b id="lab-sim-time">—</b></div><div><small>Payout / sec</small><b id="lab-sim-payout">—</b></div></div>
         <p class="lab-grade-line" id="lab-sim-grades">G0: 0 · G1: 0 · G2: 0 · G3: 0 · G4: 0</p>
-        <div class="lab-table-wrap"><table><thead><tr><th>Grade</th><th>Quality</th><th>Accuracy</th><th>Time</th><th>Payout</th><th>Seed</th></tr></thead><tbody id="lab-sim-history"></tbody></table></div>
+        <div class="lab-table-wrap"><table><thead><tr><th>Grade</th><th>Quality</th><th>Accuracy</th><th>Needle phases</th><th>Time</th><th>Payout</th><th>Seed</th></tr></thead><tbody id="lab-sim-history"></tbody></table></div>
       </section>
     </main>
   </div>
